@@ -1,0 +1,942 @@
+{
+ "results": [
+  {
+   "section": "Authentication",
+   "name": "wrong password shows a generic error",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Authentication",
+   "name": "protected dashboard redirects to sign-in when signed out",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Authentication",
+   "name": "sign in and load the shell with grouped navigation",
+   "status": "PASS",
+   "evidence": "Workspace / Organisation / Document workspace / Security / Account"
+  },
+  {
+   "section": "Uploads and integrity",
+   "name": "upload 8 files; oversize and disallowed types are refused in the queue",
+   "status": "PASS",
+   "evidence": "8 uploaded; over25.pdf and tool.exe refused"
+  },
+  {
+   "section": "Uploads and integrity",
+   "name": "every upload has a SHA-256 checksum, verified after upload",
+   "status": "PASS",
+   "evidence": "8 verified"
+  },
+  {
+   "section": "Uploads and integrity",
+   "name": "document text indexed for search (PDF and DOCX)",
+   "status": "PASS",
+   "evidence": "minutes.docx: 1p, invoice.pdf: 1p, report-v1.pdf: 3p"
+  },
+  {
+   "section": "Uploads and integrity",
+   "name": "classification suggestions created locally (never auto-applied)",
+   "status": "PASS",
+   "evidence": "{\"name\":\"invoice.pdf\",\"c\":\"invoices\",\"s\":\"pending\",\"doc_category\":null,\"folder_id\":null}"
+  },
+  {
+   "section": "Uploads and integrity",
+   "name": "Smart Classification badge reflects pending suggestions",
+   "status": "PASS",
+   "evidence": "5"
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "bulk select two files and add a new tag",
+   "status": "PASS",
+   "evidence": "2 tagged"
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "details panel: set category and description",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "review and apply a classification suggestion",
+   "status": "PASS",
+   "evidence": "ids.txt → personal"
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "create a smart collection from rules and see matching files",
+   "status": "PASS",
+   "evidence": "2 files matched the tag rule"
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "advanced search by tag preset",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "full-text search finds words inside a PDF and opens the page",
+   "status": "PASS",
+   "evidence": "report-v1.pdfPage 2Net revenue grew to 4.2 crore thanks to exports and new clients. Headco"
+  },
+  {
+   "section": "Tags, details, collections, search",
+   "name": "PDF annotations: highlight selected text and bookmark, saved and reloaded",
+   "status": "PASS",
+   "evidence": "highlight + bookmark persisted"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "recipient verification messages (exact wording)",
+   "status": "PASS",
+   "evidence": "not found / invalid / self / found"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "send two files (including exactly 25 MB) with a message",
+   "status": "PASS",
+   "evidence": "40137d8c-5d1e-45fb-ba04-18388184f7e8"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "recipient is notified and sees the transfer details before accepting",
+   "status": "PASS",
+   "evidence": "notification → transfer card; no files before acceptance"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "accept: independent, verified copies in Received files",
+   "status": "PASS",
+   "evidence": "SHA-256 of copies equal originals"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "sender sees Accepted and gets a notification",
+   "status": "PASS",
+   "evidence": "Ben Rao accepted your transfer"
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "reject flow updates both accounts",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Account-to-account transfers (UI)",
+   "name": "cancel flow: sender cancels, recipient sees Cancelled",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Document workspace",
+   "name": "PDF tools: merge two library PDFs and save to My Files",
+   "status": "PASS",
+   "evidence": "invoice (merged).pdf, 1945 bytes"
+  },
+  {
+   "section": "Document workspace",
+   "name": "PDF tools: rotate a page and save as a new version",
+   "status": "PASS",
+   "evidence": "version 1 archived"
+  },
+  {
+   "section": "Document workspace",
+   "name": "version history: restore the original version",
+   "status": "PASS",
+   "evidence": "live content is version 1 again"
+  },
+  {
+   "section": "Document workspace",
+   "name": "compare two documents: added, removed and changed lines",
+   "status": "PASS",
+   "evidence": "similar 76%, +3 −1 ~1"
+  },
+  {
+   "section": "Security",
+   "name": "create a password-protected share link",
+   "status": "PASS",
+   "evidence": "http://127.0.0.1:54321/share.html#t=…"
+  },
+  {
+   "section": "Security",
+   "name": "anonymous visitor: password required, wrong password refused, download works and is logged",
+   "status": "PASS",
+   "evidence": "bad_password → downloaded"
+  },
+  {
+   "section": "Security",
+   "name": "revoking the link blocks the visitor",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Security",
+   "name": "Private Vault: set up, encrypt a file, lock, wrong passphrase, unlock, preview",
+   "status": "PASS",
+   "evidence": "server stores 105 bytes of ciphertext; events: vault_created, vault_locked, vault_unlock_failed, vault_unlocked"
+  },
+  {
+   "section": "Security",
+   "name": "vault locks when you leave the page",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Security",
+   "name": "Security Centre lists sessions and sign-ins; sign out other sessions",
+   "status": "PASS",
+   "evidence": "3 sessions before; other device signed out"
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "activity shows events; clearing keeps files and the security log",
+   "status": "PASS",
+   "evidence": "18 entries cleared, 9 files untouched"
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "delete → recycle bin → restore → delete forever removes the stored object",
+   "status": "PASS",
+   "evidence": "row, object and queue entry all gone"
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "make a copy, then find it as a SHA-256 duplicate and move it to the bin",
+   "status": "PASS",
+   "evidence": "photo.png, photo (copy).png (bin)"
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "storage insights show real usage and charts",
+   "status": "PASS",
+   "evidence": "Used45.0 MBAvailable455.0 MBCapacity500.0 MBFiles8Folders1"
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "settings: preferences saved; account deletion request recorded and cancelled",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Activity, recycle bin, duplicates, settings",
+   "name": "notifications page lists transfer updates",
+   "status": "PASS",
+   "evidence": "2 notifications"
+  },
+  {
+   "section": "Interface audit (all views, 3 widths)",
+   "name": "no horizontal overflow, unnamed controls, error states or console errors on any view",
+   "status": "PASS",
+   "evidence": "69 view/width combinations checked"
+  },
+  {
+   "section": "Interface audit (all views, 3 widths)",
+   "name": "dark theme renders every view without errors",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "section": "Interface audit (all views, 3 widths)",
+   "name": "keyboard: Ctrl+K focuses search; Escape closes dialogs",
+   "status": "PASS",
+   "evidence": ""
+  }
+ ],
+ "audit": [
+  {
+   "w": 375,
+   "v": "overview",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Good afternoon, Asha",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "files",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "My Files",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "recent",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recent",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "favourites",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Favourites",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "collections",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Collections",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "send",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Send files",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "incoming",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Incoming files",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "outgoing",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Outgoing transfers",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "trash",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recycle Bin",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "classify",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Smart Classification",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "tags",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Tags",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "insights",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "insights/duplicates",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "activity",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Activity",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "search",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Search",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "pdf-tools",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "PDF tools",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "compare",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Compare documents",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "versions",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Version history",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "security",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Security Centre",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "vault",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Private Vault",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "shared",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Shared files",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "notifications",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Notifications",
+   "errors": []
+  },
+  {
+   "w": 375,
+   "v": "settings",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Settings",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "overview",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Good afternoon, Asha",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "files",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "My Files",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "recent",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recent",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "favourites",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Favourites",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "collections",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Collections",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "send",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Send files",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "incoming",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Incoming files",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "outgoing",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Outgoing transfers",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "trash",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recycle Bin",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "classify",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Smart Classification",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "tags",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Tags",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "insights",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "insights/duplicates",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "activity",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Activity",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "search",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Search",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "pdf-tools",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "PDF tools",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "compare",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Compare documents",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "versions",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Version history",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "security",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Security Centre",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "vault",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Private Vault",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "shared",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Shared files",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "notifications",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Notifications",
+   "errors": []
+  },
+  {
+   "w": 768,
+   "v": "settings",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Settings",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "overview",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Good afternoon, Asha",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "files",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "My Files",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "recent",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recent",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "favourites",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Favourites",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "collections",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Collections",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "send",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Send files",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "incoming",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Incoming files",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "outgoing",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Outgoing transfers",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "trash",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Recycle Bin",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "classify",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Smart Classification",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "tags",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Tags",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "insights",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "insights/duplicates",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Storage insights",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "activity",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Activity",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "search",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Search",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "pdf-tools",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "PDF tools",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "compare",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Compare documents",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "versions",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Version history",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "security",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Security Centre",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "vault",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Private Vault",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "shared",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Shared files",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "notifications",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Notifications",
+   "errors": []
+  },
+  {
+   "w": 1440,
+   "v": "settings",
+   "overflow": 0,
+   "unnamed": [],
+   "errorBox": false,
+   "undef": false,
+   "h1": "Settings",
+   "errors": []
+  }
+ ]
+}

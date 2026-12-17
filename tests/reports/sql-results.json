@@ -1,0 +1,554 @@
+[
+ {
+  "section": "Migrations",
+  "name": "2.x base + 002–005 + 006–009 apply as non-superuser and re-run cleanly",
+  "status": "PASS",
+  "evidence": "applied twice without error"
+ },
+ {
+  "section": "Migrations",
+  "name": "profiles are created for new auth users",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "document size comes from the stored object, not the browser",
+  "status": "PASS",
+  "evidence": "client said 10 B, stored 3145728 B"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "cannot register a document without a stored object",
+  "status": "PASS",
+  "evidence": "rejected: storage object not found"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "cannot register another user's object path (hijack)",
+  "status": "PASS",
+  "evidence": "rejected: invalid storage path"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "cannot repoint an existing document at a different object",
+  "status": "PASS",
+  "evidence": "rejected: File storage details cannot be changed directly"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "cannot change file_size directly",
+  "status": "PASS",
+  "evidence": "rejected: File storage details cannot be changed directly"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "rename still works and is audited",
+  "status": "PASS",
+  "evidence": "{\"from\":\"report.pdf\",\"name\":\"Annual report.pdf\"}"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "restore from recycle bin is now audited",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "storage policy blocks uploads into reserved vault/ and transfers/ folders",
+  "status": "PASS",
+  "evidence": "rejected: new row violates row-level security policy for table \"objects\""
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "storage policy still blocks disallowed extensions and other users' prefixes",
+  "status": "PASS",
+  "evidence": "rejected: new row violates row-level security policy for table \"objects\""
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "objects cannot be overwritten (update policy removed)",
+  "status": "PASS",
+  "evidence": "0 rows updated"
+ },
+ {
+  "section": "Storage path hardening and server-verified sizes",
+  "name": "per-file 25 MB limit enforced on registration",
+  "status": "PASS",
+  "evidence": "rejected: file too large"
+ },
+ {
+  "section": "Quota (500 MB, serialized per user)",
+  "name": "quota counts live, recycle bin and versions; rejects overflow",
+  "status": "PASS",
+  "evidence": "used 475 MB"
+ },
+ {
+  "section": "Quota (500 MB, serialized per user)",
+  "name": "concurrent registrations cannot both pass a stale quota check",
+  "status": "PASS",
+  "evidence": "1 of 2 concurrent inserts accepted"
+ },
+ {
+  "section": "Row Level Security isolation",
+  "name": "B cannot read A's documents, tags, audit logs or security events",
+  "status": "PASS",
+  "evidence": "all 0 rows"
+ },
+ {
+  "section": "Row Level Security isolation",
+  "name": "B cannot read A's storage objects",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Row Level Security isolation",
+  "name": "B cannot tag A's document or use A's tag",
+  "status": "PASS",
+  "evidence": "rejected: new row violates row-level security policy for table \"document_tags\""
+ },
+ {
+  "section": "Row Level Security isolation",
+  "name": "anon cannot read documents or call API functions",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for function storage_analytics"
+ },
+ {
+  "section": "Row Level Security isolation",
+  "name": "internal lockleaf_* helpers are not callable by browsers (except invoker-safe ones)",
+  "status": "PASS",
+  "evidence": "rejected: Not allowed"
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "tag names are unique per user (case-insensitive)",
+  "status": "PASS",
+  "evidence": "rejected: duplicate key value violates unique constraint \"tags_user_name_key\""
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "assign tags and description",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "manual collection add/remove and summaries",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "smart collection rules (tags OR images) evaluate server-side",
+  "status": "PASS",
+  "evidence": "Annual report.pdf, photo.png"
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "smart collection with match=all narrows results",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "invalid collection rules are rejected",
+  "status": "PASS",
+  "evidence": "rejected: A smart collection needs at least one rule"
+ },
+ {
+  "section": "Tags, metadata, collections",
+  "name": "trashed files leave collections views but keep membership",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Advanced search, analytics, duplicates",
+  "name": "combined filters: text + tag + category + size",
+  "status": "PASS",
+  "evidence": "Annual report.pdf"
+ },
+ {
+  "section": "Advanced search, analytics, duplicates",
+  "name": "search matches description words",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Advanced search, analytics, duplicates",
+  "name": "search respects RLS (B finds nothing of A)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Advanced search, analytics, duplicates",
+  "name": "duplicate groups by SHA-256 with recoverable bytes",
+  "status": "PASS",
+  "evidence": "3 files, 2 MB recoverable, 2 without checksum"
+ },
+ {
+  "section": "Advanced search, analytics, duplicates",
+  "name": "analytics use real rows (categories, largest, monthly uploads)",
+  "status": "PASS",
+  "evidence": "6 files, 2 categories, usage 9 MB"
+ },
+ {
+  "section": "Copy, purge and storage cleanup queue",
+  "name": "copy registers a new document and preserves tags/description",
+  "status": "PASS",
+  "evidence": "Annual report (copy).pdf"
+ },
+ {
+  "section": "Copy, purge and storage cleanup queue",
+  "name": "purge only works on trashed files and returns object paths",
+  "status": "PASS",
+  "evidence": "path queued for Storage removal"
+ },
+ {
+  "section": "Copy, purge and storage cleanup queue",
+  "name": "claim_storage_cleanup never returns paths still in use",
+  "status": "PASS",
+  "evidence": "in-use path dropped from queue"
+ },
+ {
+  "section": "Copy, purge and storage cleanup queue",
+  "name": "ack removes queue entries; users cannot write the queue directly",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for table storage_cleanup_queue"
+ },
+ {
+  "section": "Activity, security events, notifications",
+  "name": "clear activity deletes only own file activity and logs a protected event",
+  "status": "PASS",
+  "evidence": "15 rows cleared; B unaffected; security event kept"
+ },
+ {
+  "section": "Activity, security events, notifications",
+  "name": "files are untouched by clearing activity",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Activity, security events, notifications",
+  "name": "security events cannot be deleted or forged for others",
+  "status": "PASS",
+  "evidence": "ip 198.51.100.7, ua LockLeafTest/1.0"
+ },
+ {
+  "section": "Activity, security events, notifications",
+  "name": "notifications: only read_at is writable; cannot insert",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Activity, security events, notifications",
+  "name": "account deletion request is recorded (was a toast only in 2.3)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Version history",
+  "name": "add version: archives old content, size from object, same type enforced",
+  "status": "PASS",
+  "evidence": "v1 archived (1 MB), live is v2 (2 MB)"
+ },
+ {
+  "section": "Version history",
+  "name": "versions count toward storage usage",
+  "status": "PASS",
+  "evidence": "versions 1 MB"
+ },
+ {
+  "section": "Version history",
+  "name": "restore version swaps content without orphaning objects",
+  "status": "PASS",
+  "evidence": "live = v1 content; previous live archived as v2"
+ },
+ {
+  "section": "Version history",
+  "name": "delete version queues its object; browsers cannot write versions directly",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Version history",
+  "name": "version pruning keeps the newest N",
+  "status": "PASS",
+  "evidence": "2 kept, oldest pruned and queued"
+ },
+ {
+  "section": "Annotations and full-text search",
+  "name": "annotations CRUD for own documents only",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Annotations and full-text search",
+  "name": "index text per page and search with highlighted snippets and page numbers",
+  "status": "PASS",
+  "evidence": "page 3: Net ⟦revenue⟧ grew to 4.2 crore in FY2025 thanks to ⟦exports⟧"
+ },
+ {
+  "section": "Annotations and full-text search",
+  "name": "full-text index is private (B cannot search A's text)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Share links",
+  "name": "create share link returns token once; hash never readable by browsers",
+  "status": "PASS",
+  "evidence": "token returned, has_password visible, hashes hidden"
+ },
+ {
+  "section": "Share links",
+  "name": "browsers (and anon) cannot resolve share links directly",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for function svc_resolve_share"
+ },
+ {
+  "section": "Share links",
+  "name": "password required / wrong / correct; view-only blocks download",
+  "status": "PASS",
+  "evidence": "all outcomes correct"
+ },
+ {
+  "section": "Share links",
+  "name": "download limit and access tracking",
+  "status": "PASS",
+  "evidence": "downloaded → limit_reached"
+ },
+ {
+  "section": "Share links",
+  "name": "lockout after 10 wrong passwords in 15 minutes",
+  "status": "PASS",
+  "evidence": "locked even with the right password"
+ },
+ {
+  "section": "Share links",
+  "name": "revoked and expired links stop working; trashed files are not served",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Sessions",
+  "name": "list sessions marks the current one",
+  "status": "PASS",
+  "evidence": "2 sessions, current flagged"
+ },
+ {
+  "section": "Sessions",
+  "name": "cannot revoke the current session via RPC; can revoke another",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Sessions",
+  "name": "a revoked session is refused by sensitive server functions immediately",
+  "status": "PASS",
+  "evidence": "rejected: This session has been signed out. Please sign in again."
+ },
+ {
+  "section": "Private Vault",
+  "name": "vault requires key setup and accepts only <uid>/vault/<uuid>.enc objects",
+  "status": "PASS",
+  "evidence": "ciphertext size counted; B sees nothing"
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "registered Gmail → found (minimum info only)",
+  "status": "PASS",
+  "evidence": "{\"email\":\"ben.r@gmail.com\",\"status\":\"found\",\"display_name\":\"Ben Rao\"}"
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "Gmail dots/+tags/googlemail resolve to the same account",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "unregistered Gmail → not_found",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "unconfirmed account → not_found",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "invalid format → invalid_email; non-Gmail → not_gmail",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "own address → self",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · recipient verification",
+  "name": "lookups are rate limited (enumeration protection)",
+  "status": "PASS",
+  "evidence": "11th lookup in 5 min refused and logged"
+ },
+ {
+  "section": "Transfers · 25 MB limit (server-side)",
+  "name": "20 MB file → allowed",
+  "status": "PASS",
+  "evidence": "0d1e880f-1571-4651-82d8-ca20082ebc12"
+ },
+ {
+  "section": "Transfers · 25 MB limit (server-side)",
+  "name": "exactly 25 MB (26,214,400 bytes) → allowed",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · 25 MB limit (server-side)",
+  "name": "26 MB → rejected with the exact message (direct RPC call, no browser checks)",
+  "status": "PASS",
+  "evidence": "rejected: File exceeds the 25 MB transfer limit. Please select a smaller file."
+ },
+ {
+  "section": "Transfers · 25 MB limit (server-side)",
+  "name": "multiple files each under 25 MB → allowed",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · 25 MB limit (server-side)",
+  "name": "multiple files including an oversized one → whole transfer rejected",
+  "status": "PASS",
+  "evidence": "no partial transfer created"
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "unregistered / self / non-owned / trashed / duplicate ids are rejected",
+  "status": "PASS",
+  "evidence": "rejected: The same file was selected more than once."
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "idempotent create with request id",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "browsers cannot write transfer tables or read lease tokens / storage paths",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for table file_transfer_items"
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "browsers cannot call service-only acceptance functions",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for function svc_complete_transfer_accept"
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "third party sees nothing; recipient sees metadata and a notification",
+  "status": "PASS",
+  "evidence": "4 transfers, 5 items, 4 notifications for B"
+ },
+ {
+  "section": "Transfers · creation rules",
+  "name": "recipient has no access to the sender's original objects before acceptance",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "reject by recipient; sender cannot reject; status visible to both",
+  "status": "PASS",
+  "evidence": "rejected: not_pending"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "cancel by sender only; recipient notified",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "begin acceptance: forbidden for others, lease + reservation for recipient",
+  "status": "PASS",
+  "evidence": "reserved 45.0 MB"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "second acceptance while in progress → in_progress; cancel is refused",
+  "status": "PASS",
+  "evidence": "rejected: The recipient is accepting this transfer right now. Try again in a moment."
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "completion fails atomically if a copied object is missing → retryable abort",
+  "status": "PASS",
+  "evidence": "no documents created; back to pending with error shown"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "retry succeeds: recipient-owned copies, verified, in \"Received files\"",
+  "status": "PASS",
+  "evidence": "2 documents owned by B; sender originals intact"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "repeated acceptance is idempotent (no duplicate copies)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "simultaneous acceptance attempts: exactly one wins",
+  "status": "PASS",
+  "evidence": "in_progress, in_progress, ok"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "recipient quota exceeded → refused, transfer stays pending",
+  "status": "PASS",
+  "evidence": "needed 25.0 MB, available 20.0 MB"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "reservation stops concurrent transfers from overrunning quota",
+  "status": "PASS",
+  "evidence": "quota_exceeded, ok, ok"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "source changed after sending → acceptance fails safely (non-retryable)",
+  "status": "PASS",
+  "evidence": "\"changing.pdf\" changed after it was sent."
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "sender permanently deleting a file fails the pending transfer",
+  "status": "PASS",
+  "evidence": "The sender permanently deleted \"gone.pdf\"."
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "expiry: pending transfers expire, cannot be accepted, originals kept",
+  "status": "PASS",
+  "evidence": "expired; acceptance refused; original untouched"
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "stale acceptance lease is recovered to pending",
+  "status": "PASS",
+  "evidence": "The previous attempt did not finish. You can try again."
+ },
+ {
+  "section": "Transfers · lifecycle",
+  "name": "rejected/cancelled transfers queue leftover partial copies for cleanup",
+  "status": "PASS",
+  "evidence": ""
+ }
+]

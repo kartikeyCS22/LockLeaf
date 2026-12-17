@@ -1,0 +1,230 @@
+[
+ {
+  "section": "Classification engine",
+  "name": "invoice text → Invoices with tags and high confidence",
+  "status": "PASS",
+  "evidence": "invoices 96% tags=Tax Invoice|2025|March"
+ },
+ {
+  "section": "Classification engine",
+  "name": "resume → Career",
+  "status": "PASS",
+  "evidence": "89%"
+ },
+ {
+  "section": "Classification engine",
+  "name": "rental agreement → Legal",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "semester notes → Education",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "certificate → Certificates",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "bank statement → Finance",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "no text and no filename clues → unclassified (never random)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "weak evidence → Other with low confidence",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "deterministic: same input gives the same suggestion",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "folder suggestion reuses a matching existing folder",
+  "status": "PASS",
+  "evidence": "Bills and receipts"
+ },
+ {
+  "section": "Classification engine",
+  "name": "folder suggestion proposes a new folder when none matches",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Classification engine",
+  "name": "sensitive IDs detected with checksums (Aadhaar Verhoeff, card Luhn, PAN)",
+  "status": "PASS",
+  "evidence": "PAN, Aadhaar, Card number"
+ },
+ {
+  "section": "Text comparison",
+  "name": "Myers diff produces a minimal edit script",
+  "status": "PASS",
+  "evidence": "=-+==+"
+ },
+ {
+  "section": "Text comparison",
+  "name": "identical texts → no changes",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text comparison",
+  "name": "changed line paired with word-level detail",
+  "status": "PASS",
+  "evidence": "{\"added\":1,\"removed\":0,\"changed\":1,\"unchanged\":1}"
+ },
+ {
+  "section": "Text comparison",
+  "name": "hunks collapse unchanged runs",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text comparison",
+  "name": "very different large texts fall back safely (no hang)",
+  "status": "PASS",
+  "evidence": "188 ms"
+ },
+ {
+  "section": "Text comparison",
+  "name": "page comparison flags changed/added pages",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text extraction",
+  "name": "PDF text per page via PDF.js",
+  "status": "PASS",
+  "evidence": "\"Net revenue grew to 4.2 crore\\nthanks to exports\""
+ },
+ {
+  "section": "Text extraction",
+  "name": "DOCX text and explicit page breaks",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text extraction",
+  "name": "PPTX text per slide in slide order",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text extraction",
+  "name": "plain text and unsupported types",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Text extraction",
+  "name": "scanned PDF (no text) reported as empty, not guessed",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "merge two PDFs → page count adds up",
+  "status": "PASS",
+  "evidence": "3 + 2 = 5 pages"
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "split by ranges and every page",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "extract selected pages in chosen order",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "delete pages; refusing to delete all",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "rotate pages (rotation stored in the output file)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "visual editor edits: reorder + rotate + delete in one pass",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "range parser validates input",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "PDF operations (pdf-lib)",
+  "name": "encrypted/invalid PDFs give a readable error",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Private Vault cryptography",
+  "name": "create, lock and unlock with the passphrase; wrong passphrase rejected",
+  "status": "PASS",
+  "evidence": "non-extractable master key"
+ },
+ {
+  "section": "Private Vault cryptography",
+  "name": "file encrypt/decrypt round trip; ciphertext differs; tamper detected",
+  "status": "PASS",
+  "evidence": "AES-GCM authentication caught a 1-bit change"
+ },
+ {
+  "section": "Private Vault cryptography",
+  "name": "change passphrase keeps files readable",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Private Vault cryptography",
+  "name": "passphrase rules",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Hashing and validation",
+  "name": "SHA-256 matches a known vector",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Hashing and validation",
+  "name": "SHA-256 of Blob equals Node crypto",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Hashing and validation",
+  "name": "25 MB boundary in client validation (26,214,400 ok; +1 rejected)",
+  "status": "PASS",
+  "evidence": ""
+ }
+]

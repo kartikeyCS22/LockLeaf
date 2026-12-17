@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#263B3A">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@85..100,400..700&display=swap" rel="stylesheet">
+  <title>LockLeaf</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="navOverlay" class="nav-overlay" hidden></div>
+  <div class="app">
+    <aside id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/overview"><img src="assets/logo.svg" alt="" width="28" height="28"><span>LockLeaf</span></a>
+      <nav id="nav"></nav>
+      <div class="side-foot"><div id="sideUser" class="side-user"></div><button class="icon-btn" id="sideLogout" aria-label="Log out"><i data-lucide="log-out"></i></button></div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-btn" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+        <form class="topsearch" id="topSearch" role="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Search files and folders" aria-label="Search files and folders" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></form>
+        <span class="grow"></span>
+        <button class="upload-indicator" id="uploadIndicator" type="button" hidden aria-label="Open upload queue"><i data-lucide="upload-cloud"></i><span class="ui-copy"><strong id="uploadIndicatorTitle">Uploads</strong><small id="uploadIndicatorMeta"></small></span><progress id="uploadIndicatorProgress" max="1" value="0"></progress></button>
+        <span id="connectionStatus" class="conn-status" role="status" hidden></span>
+        <button class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="bell"></i><span class="dot-badge" id="bellBadge" hidden></span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch theme"><i data-lucide="moon"></i></button>
+        <button class="avatar-btn" id="avatar" data-menu aria-label="Account menu" aria-haspopup="menu"></button>
+      </header>
+      <div id="upgradeBanner" class="upgrade-banner" hidden role="status"></div>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="File viewer"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

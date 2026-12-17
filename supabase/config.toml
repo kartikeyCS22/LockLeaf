@@ -1,0 +1,9 @@
+# Edge Function settings used by `supabase functions deploy`.
+# Both functions check the caller themselves (transfer-accept validates the user's session with the
+# Auth server; share-access is public by design), so gateway JWT verification is not required. This
+# also keeps them working with Supabase's newer asymmetric JWT signing keys.
+[functions.transfer-accept]
+verify_jwt = false
+
+[functions.share-access]
+verify_jwt = false

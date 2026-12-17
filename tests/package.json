@@ -1,0 +1,32 @@
+{
+  "name": "lockleaf-test-stack",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Supabase stand-in and automated tests for LockLeaf. Runs only against a local PostgreSQL on 127.0.0.1:54322.",
+  "scripts": {
+    "db:start": "./scripts-db.sh",
+    "build:cdn": "esbuild cdn/entry.mjs --bundle --format=esm --platform=browser --outfile=cdn/supabase.mjs --log-level=warning",
+    "postinstall": "npm run build:cdn && npm run fixtures",
+    "test:migrate": "node suites/migrate.mjs",
+    "test:sql": "node suites/sql.test.mjs",
+    "test:unit": "node suites/unit.test.mjs",
+    "seed": "node suites/seed.mjs",
+    "gateway": "node gateway.mjs",
+    "test:smoke": "node suites/smoke.mjs",
+    "test:edge": "node suites/edge.test.mjs",
+    "test:e2e": "node suites/e2e.test.mjs",
+    "fixtures": "node suites/fixtures.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "esbuild": "^0.24.2",
+    "jszip": "^3.10.1",
+    "lucide": "^0.460.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^3.11.174",
+    "pg": "^8.23.1",
+    "puppeteer-core": "^23.11.1",
+    "ws": "^8.23.3"
+  }
+}

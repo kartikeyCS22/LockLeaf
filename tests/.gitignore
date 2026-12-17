@@ -1,0 +1,7 @@
+node_modules/
+pgdata/
+pgdata.log
+storage-data/
+shots/
+fixtures/
+cdn/supabase.mjs

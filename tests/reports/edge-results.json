@@ -1,0 +1,92 @@
+[
+ {
+  "section": "Edge Functions",
+  "name": "storage copy failure → not accepted, back to pending",
+  "status": "PASS",
+  "evidence": "{\"status\":\"retry\",\"error\":\"Could not copy \\\"copyfail.pdf\\\" (Injected copy failure).\",\"transfer_status\":\"pending\",\"resumable\":false}"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "no partial objects left after copy failure",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Edge Functions",
+  "name": "retry after failure succeeds",
+  "status": "PASS",
+  "evidence": "accepted"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "corrupted copy detected by SHA-256 and not accepted",
+  "status": "PASS",
+  "evidence": "SHA-256 verification failed for the copy of \"corrupt.pdf\"."
+ },
+ {
+  "section": "Edge Functions",
+  "name": "retry after corruption succeeds with verified hash",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Edge Functions",
+  "name": "source checksum mismatch → transfer failed, both parties notified",
+  "status": "PASS",
+  "evidence": "Integrity check failed: the sender's stored copy of \"tampered.pdf\" does not match its recorded SHA-256 checksum."
+ },
+ {
+  "section": "Edge Functions",
+  "name": "multi-file failure leaves no documents",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Edge Functions",
+  "name": "multi-file retry accepts all files",
+  "status": "PASS",
+  "evidence": "3 copy log lines"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "interrupted acceptance resumes without re-copying verified files",
+  "status": "PASS",
+  "evidence": "pre-verified resume-1.pdf; copied only: copied resume-2.pdf (10000 bytes, 2406111f4968…)"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "simultaneous Edge Function calls create exactly one copy",
+  "status": "PASS",
+  "evidence": "in_progress, accepted, in_progress"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "26 MB upload refused by bucket limit (413) before any DB record",
+  "status": "PASS",
+  "evidence": "{\"statusCode\":\"413\",\"error\":\"Payload too large\",\"message\":\"The object exceeded the maximum allowed size\"}"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "exactly 25 MB file transfers end-to-end",
+  "status": "PASS",
+  "evidence": "accepted"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "20 MB file transfers end-to-end",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "section": "Edge Functions",
+  "name": "failed cleanup is queued for later removal",
+  "status": "PASS",
+  "evidence": "queued 2"
+ },
+ {
+  "section": "Edge Functions",
+  "name": "recipient client can clear queued leftovers",
+  "status": "PASS",
+  "evidence": "2 paths"
+ }
+]
