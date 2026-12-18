@@ -34,7 +34,7 @@
    "section": "Uploads and integrity",
    "name": "document text indexed for search (PDF and DOCX)",
    "status": "PASS",
-   "evidence": "minutes.docx: 1p, invoice.pdf: 1p, report-v1.pdf: 3p"
+   "evidence": "minutes.docx: 1p, report-v1.pdf: 3p, invoice.pdf: 1p"
   },
   {
    "section": "Uploads and integrity",
@@ -100,7 +100,7 @@
    "section": "Account-to-account transfers (UI)",
    "name": "send two files (including exactly 25 MB) with a message",
    "status": "PASS",
-   "evidence": "40137d8c-5d1e-45fb-ba04-18388184f7e8"
+   "evidence": "e08e0143-f9b0-4255-bd8c-5d6a485366af"
   },
   {
    "section": "Account-to-account transfers (UI)",
@@ -178,7 +178,7 @@
    "section": "Security",
    "name": "Private Vault: set up, encrypt a file, lock, wrong passphrase, unlock, preview",
    "status": "PASS",
-   "evidence": "server stores 105 bytes of ciphertext; events: vault_created, vault_locked, vault_unlock_failed, vault_unlocked"
+   "evidence": "server stores 105 bytes of ciphertext; events: vault_created, vault_recovery_key_created, vault_locked, vault_unlock_failed, vault_unlocked"
   },
   {
    "section": "Security",
@@ -255,7 +255,7 @@
    "unnamed": [],
    "errorBox": false,
    "undef": false,
-   "h1": "Good afternoon, Asha",
+   "h1": "Good evening, Asha",
    "errors": []
   },
   {
@@ -485,7 +485,7 @@
    "unnamed": [],
    "errorBox": false,
    "undef": false,
-   "h1": "Good afternoon, Asha",
+   "h1": "Good evening, Asha",
    "errors": []
   },
   {
@@ -715,7 +715,7 @@
    "unnamed": [],
    "errorBox": false,
    "undef": false,
-   "h1": "Good afternoon, Asha",
+   "h1": "Good evening, Asha",
    "errors": []
   },
   {

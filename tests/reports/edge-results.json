@@ -51,7 +51,7 @@
   "section": "Edge Functions",
   "name": "interrupted acceptance resumes without re-copying verified files",
   "status": "PASS",
-  "evidence": "pre-verified resume-1.pdf; copied only: copied resume-2.pdf (10000 bytes, 2406111f4968…)"
+  "evidence": "pre-verified resume-1.pdf; copied only: copied resume-2.pdf (10000 bytes, 3b325f83746e…)"
  },
  {
   "section": "Edge Functions",

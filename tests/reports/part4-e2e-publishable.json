@@ -1,0 +1,176 @@
+[
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "sender sends two files to a registered account",
+  "status": "PASS",
+  "evidence": "ef665f13-a471-4e1d-9619-7b02af2d0e22"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "recipient sees the incoming transfer with a badge and accepts it",
+  "status": "PASS",
+  "evidence": "accepted"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "after accepting, the transfer is shown in History with links to the files",
+  "status": "PASS",
+  "evidence": "History tab, 2 \"Open\" links"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "received files appear once in the recipient's \"Received files\" folder",
+  "status": "PASS",
+  "evidence": "invoice.pdf, report-v1.pdf"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "the recipient opens a received PDF and it fits the screen",
+  "status": "PASS",
+  "evidence": "page 368px in a 390px stage"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "accepting the same transfer again does not create another copy",
+  "status": "PASS",
+  "evidence": "already accepted, still 2 files"
+ },
+ {
+  "section": "Sharing between LockLeaf accounts",
+  "name": "a third account cannot accept someone else's transfer",
+  "status": "PASS",
+  "evidence": "forbidden"
+ },
+ {
+  "section": "Share links",
+  "name": "owner creates a share link (no password) and copies it",
+  "status": "PASS",
+  "evidence": "http://127.0.0.1:54321/share.html#t=…"
+ },
+ {
+  "section": "Share links",
+  "name": "a visitor on a phone in another browser opens the link and views the PDF, fitted to the screen",
+  "status": "PASS",
+  "evidence": "3 pages, 306px wide on a 375px screen"
+ },
+ {
+  "section": "Share links",
+  "name": "an expired link is refused with a clear message",
+  "status": "PASS",
+  "evidence": "This link has expired"
+ },
+ {
+  "section": "Share links",
+  "name": "a damaged link shows \"Link not found\"",
+  "status": "PASS",
+  "evidence": "Link not found"
+ },
+ {
+  "section": "Account password",
+  "name": "password form asks for the current password, new password and confirmation, with show/hide",
+  "status": "PASS",
+  "evidence": "three fields; toggle works"
+ },
+ {
+  "section": "Account password",
+  "name": "validation: mismatch and weak passwords are explained inline",
+  "status": "PASS",
+  "evidence": "rules + mismatch shown"
+ },
+ {
+  "section": "Account password",
+  "name": "a wrong current password is refused and nothing changes",
+  "status": "PASS",
+  "evidence": "refused; old password still works"
+ },
+ {
+  "section": "Account password",
+  "name": "with the right current password the password changes and this device stays signed in",
+  "status": "PASS",
+  "evidence": "old refused, new accepted, still signed in, event logged"
+ },
+ {
+  "section": "Account password",
+  "name": "the e-mail reset link option is still there and still works",
+  "status": "PASS",
+  "evidence": "Reset link sent to your email."
+ },
+ {
+  "section": "Account password",
+  "name": "Sharing services check reports both Edge Functions as working",
+  "status": "PASS",
+  "evidence": "transfer-acceptAccepts files sent between accounts. Uses SUP | share-accessOpens share links for visitors. Uses SUPABASE_SE"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "creating a vault shows a recovery key that must be confirmed",
+  "status": "PASS",
+  "evidence": "0VYJ-…-Y9YT"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "a file is added to the vault (encrypted in the browser)",
+  "status": "PASS",
+  "evidence": "ids.txt"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "\"Forgot Private Vault password?\" sends a time-limited link to the registered e-mail",
+  "status": "PASS",
+  "evidence": "magic link e-mailed"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "opening the link on another device without the recovery key changes nothing",
+  "status": "PASS",
+  "evidence": "wrong key refused; vault unchanged; address bar cleaned"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "with the recovery key a new passphrase is set; files stay readable; a new recovery key is issued",
+  "status": "PASS",
+  "evidence": "decrypted the old file after recovery; request used"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "the new passphrase unlocks the vault and the old one does not",
+  "status": "PASS",
+  "evidence": "old refused, new accepted"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "the e-mail link cannot be used a second time",
+  "status": "PASS",
+  "evidence": "redirected to sign-in with an explanation"
+ },
+ {
+  "section": "Private Vault recovery",
+  "name": "Settings → Private Vault shows the recovery key status and the \"Forgot\" option",
+  "status": "PASS",
+  "evidence": "ends in 540G"
+ },
+ {
+  "section": "Responsive layout and motion",
+  "name": "no horizontal overflow at phone, tablet and desktop widths on the new and changed pages",
+  "status": "PASS",
+  "evidence": "6 views × 4 widths"
+ },
+ {
+  "section": "Responsive layout and motion",
+  "name": "inputs are 16 px on phones (no automatic zoom on focus in iOS Safari)",
+  "status": "PASS",
+  "evidence": "16px"
+ },
+ {
+  "section": "Responsive layout and motion",
+  "name": "reduced motion turns page animations off",
+  "status": "PASS",
+  "evidence": "animation: none"
+ },
+ {
+  "section": "Responsive layout and motion",
+  "name": "no console errors on the pages used above",
+  "status": "PASS",
+  "evidence": "clean"
+ }
+]

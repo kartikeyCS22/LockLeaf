@@ -1,5 +1,5 @@
 /* ===== Shared state and data operations ===== */
-import { sb, BUCKET, TTL, toast } from './config.js';
+import { sb, BUCKET, TTL, toast, progressToast } from './config.js';
 import { sha256Hex, extOf } from './files.js';
 import { saveBlob, confirmDialog, plural } from './ui.js';
 
@@ -47,10 +47,14 @@ export async function signedUrl(path, download) {
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, TTL, download ? { download } : undefined);
   if (error) throw error; return data.signedUrl;
 }
-export async function fetchDocBlob(doc) {
+export async function fetchDocBlob(doc, { onProgress } = {}) {
   const res = await fetch(await signedUrl(doc.storage_path));
   if (!res.ok) throw new Error(`Download failed (${res.status}).`);
-  return res.blob();
+  const total = Number(res.headers.get('content-length')) || doc.file_size || 0;
+  if (!onProgress || !res.body?.getReader) return res.blob();
+  const reader = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.byteLength; onProgress(total ? got / total : null, got); }
+  return new Blob(parts, { type: res.headers.get('content-type') || doc.file_type || 'application/octet-stream' });
 }
 export async function markAccess(doc, action) {
   const now = new Date().toISOString();
@@ -71,15 +75,21 @@ export async function downloadDocument(doc, { verify = S.prefs.verifyDownloads !
     const a = document.createElement('a'); a.href = await signedUrl(doc.storage_path, doc.name); document.body.append(a); a.click(); a.remove();
     markAccess(doc, 'download'); return 'unverified';
   }
-  const blob = await fetchDocBlob(doc); const hash = await sha256Hex(blob);
+  const big = doc.file_size > 1048576, pt = big ? progressToast(`Downloading “${doc.name}”…`) : null;
+  let blob;
+  try { blob = await fetchDocBlob(doc, { onProgress: pt ? f => pt.update(f) : undefined }); }
+  catch (e) { pt?.fail('Download failed. Try again.'); throw e; }
+  pt?.update(null, 'Checking SHA-256…');
+  const hash = await sha256Hex(blob);
   let result = 'recorded';
   if (doc.content_hash && hash !== doc.content_hash) {
-    await setIntegrity(doc, 'mismatch');
+    await setIntegrity(doc, 'mismatch'); pt?.fail(`“${doc.name}” does not match its checksum.`);
     const proceed = await confirmDialog('Integrity check failed', `The stored copy of “${doc.name}” does not match the SHA-256 checksum recorded when it was uploaded, so it may be damaged.`, 'Download anyway', { danger: true });
     if (!proceed) return 'mismatch'; result = 'mismatch';
   } else { await setIntegrity(doc, 'verified', hash); result = doc.content_hash === hash ? 'verified' : 'recorded'; }
   saveBlob(blob, doc.name); markAccess(doc, 'download');
-  if (result === 'verified') toast(`Downloaded “${doc.name}”. SHA-256 verified.`);
+  if (pt) pt.done(result === 'verified' ? `Downloaded “${doc.name}”. SHA-256 verified.` : `Downloaded “${doc.name}”.`);
+  else if (result === 'verified') toast(`Downloaded “${doc.name}”. SHA-256 verified.`);
   return result;
 }
 export async function verifyIntegrity(doc) {

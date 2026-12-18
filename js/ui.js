@@ -49,7 +49,7 @@ export function errorMessage(e, fallback = 'Something went wrong. Try again.') {
   if (e?.hint && HINTS[e.hint]) return HINTS[e.hint];
   if (/quota/i.test(m)) return HINTS.LL_QUOTA;
   if (/JWT expired|session.*expired|refresh token/i.test(m)) return 'Your session has expired. Sign in again.';
-  if (/Could not find the function|schema cache|does not exist|PGRST20[2-5]/i.test(m) || ['42P01', '42883', 'PGRST202', 'PGRST205'].includes(e?.code)) return 'This feature needs the LockLeaf 3.0 database upgrade (migrations 006–009 in the README).';
+  if (/Could not find the function|schema cache|does not exist|PGRST20[2-5]/i.test(m) || ['42P01', '42883', 'PGRST202', 'PGRST205'].includes(e?.code)) return 'This feature needs the LockLeaf 3.0 database upgrade (migrations 006–010 in the README).';
   if (/permission denied|row-level security/i.test(m)) return "You don't have access to do that.";
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Could not reach the server. Check your connection and try again.';
   if (e?.hint?.startsWith?.('LL_') || /^[A-Z][^{}<>]{8,220}[.!?]$/.test(m)) return m;   // messages written for people by the database functions
@@ -76,7 +76,11 @@ export function modal({ title, body = '', ok = 'Save', cancel = 'Cancel', danger
       <div class="modal-body">${body}<p class="form-error" role="alert" hidden></p></div>
       <footer class="modal-foot"><button type="button" class="btn ghost" data-close>${esc(cancel)}</button>${hideOk ? '' : `<button type="submit" class="btn ${danger ? 'danger-solid' : 'primary'}" data-ok>${esc(ok)}</button>`}</footer></form>`;
     document.body.append(d); icons(d);
-    let done = false; const finish = v => { if (done) return; done = true; d.close(); d.remove(); resolve(v); };
+    let done = false;
+    const finish = v => { if (done) return; done = true; resolve(v);
+      const end = () => { d.close(); d.remove(); };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return end();
+      d.classList.add('closing'); setTimeout(end, 130); };
     const errEl = d.querySelector('.form-error');
     d.addEventListener('cancel', e => { e.preventDefault(); finish(null); });
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) finish(null); });
@@ -111,7 +115,11 @@ export function drawer({ title, body, onOpen, wide = false }) {
   drawerEl.addEventListener('click', e => { if (e.target.closest('[data-close-drawer]')) closeDrawer(); });
   const panel = drawerEl.querySelector('.side-drawer'); panel.focus(); onOpen?.(panel); return panel;
 }
-export function closeDrawer() { if (drawerEl) { drawerEl.remove(); drawerEl = null; document.body.classList.remove('drawer-locked'); } }
+export function closeDrawer() {
+  if (!drawerEl) return; const el = drawerEl; drawerEl = null; document.body.classList.remove('drawer-locked');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();
+  el.classList.add('closing'); el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 180);
+}
 export const drawerOpen = () => !!drawerEl;
 
 /* ---------- popover menu ---------- */
@@ -146,3 +154,25 @@ export function saveBlob(blob, name) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 export const segmented = (name, options, value) => `<div class="segmented" role="tablist">${options.map(([v, l]) => `<button type="button" role="tab" data-seg="${esc(name)}" data-value="${esc(v)}" aria-selected="${v === value}">${esc(l)}</button>`).join('')}</div>`;
+
+/* ---------- password fields with show/hide (Part 4) ---------- */
+// <input> + an eye button. The button never submits, keeps focus in the field and announces its state.
+export const pwField = (id, label, { autocomplete = 'current-password', hint = '', attrs = '' } = {}) =>
+  `<div class="field pw-wrap"><label for="${esc(id)}">${esc(label)}</label><div class="pw-field"><input type="password" id="${esc(id)}" name="${esc(id)}" autocomplete="${esc(autocomplete)}" spellcheck="false" autocapitalize="off" ${attrs} aria-describedby="${esc(id)}-msg">
+    <button type="button" class="pw-toggle" data-toggle-pw="${esc(id)}" aria-label="Show password" aria-pressed="false" aria-controls="${esc(id)}"><i data-lucide="eye"></i></button></div>
+    <p class="field-msg" id="${esc(id)}-msg" aria-live="polite">${hint ? esc(hint) : ''}</p></div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-toggle-pw]'); if (!b || !b.classList.contains('pw-toggle')) return;
+  const input = b.dataset.togglePw ? document.getElementById(b.dataset.togglePw) : b.parentElement.querySelector('input');
+  if (!input) return; const show = input.type === 'password';
+  input.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  b.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`; icons(b);
+  const end = input.value.length; input.focus({ preventScroll: true }); try { input.setSelectionRange(end, end); } catch { /* some types */ }
+});
+// Inline validation: message under the field, aria-invalid on the input. Pass '' to clear.
+export function fieldMsg(input, msg, kind = 'err') {
+  if (!input) return; const out = document.getElementById(input.id + '-msg') || input.closest('.field')?.querySelector('.field-msg');
+  input.setAttribute('aria-invalid', msg && kind === 'err' ? 'true' : 'false');
+  if (out) { out.className = 'field-msg' + (msg ? ' ' + kind : ''); out.textContent = msg || out.dataset.hint || ''; }
+}
+export const passwordRules = p => [[/.{8,}/.test(p), 'At least 8 characters'], [/[a-z]/.test(p), 'A lower-case letter'], [/[A-Z]/.test(p), 'An upper-case letter'], [/\d/.test(p), 'A number']];

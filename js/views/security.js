@@ -12,8 +12,8 @@ export function device(ua) {
 }
 const EVENT = { login: 'Signed in', logout: 'Signed out', password_changed: 'Password changed', password_reset_requested: 'Password reset requested', session_revoked: 'Session signed out remotely',
   sessions_revoked_others: 'Signed out all other sessions', vault_created: 'Private Vault set up', vault_unlocked: 'Private Vault unlocked', vault_unlock_failed: 'Wrong vault passphrase entered', vault_locked: 'Private Vault locked',
-  vault_passphrase_changed: 'Vault passphrase changed', share_created: 'Share link created', share_revoked: 'Share link revoked', transfer_sent: 'Files sent', transfer_accepted: 'Transfer accepted', transfer_rejected: 'Transfer rejected',
-  transfer_cancelled: 'Transfer cancelled', rate_limited: 'Too many account lookups (blocked)', activity_cleared: 'Activity history cleared', account_deletion_requested: 'Account deletion requested', account_deletion_cancelled: 'Account deletion request cancelled' };
+  vault_passphrase_changed: 'Vault passphrase changed', vault_recovery_key_created: 'Vault recovery key set up', vault_recovery_key_replaced: 'Vault recovery key replaced', vault_recovery_requested: 'Vault recovery link requested', vault_recovered: 'Vault passphrase reset with recovery key', share_created: 'Share link created', share_revoked: 'Share link revoked', transfer_sent: 'Files sent', transfer_accepted: 'Transfer accepted', transfer_rejected: 'Transfer rejected',
+  transfer_cancelled: 'Transfer cancelled', rate_limited: 'Too many requests in a short time (blocked)', activity_cleared: 'Activity history cleared', account_deletion_requested: 'Account deletion requested', account_deletion_cancelled: 'Account deletion request cancelled' };
 const ALERT = {
   new_device: a => [`Sign-in from a new browser or device`, `${device(a.user_agent).label}${a.ip ? `, IP ${a.ip}` : ''}, ${relTime(a.at)}. If this wasn't you, change your password and sign out other sessions.`],
   vault_failures: a => [`${plural(a.count, 'wrong vault passphrase')} in the last 24 hours`, 'Someone may be trying to open your Private Vault.'],

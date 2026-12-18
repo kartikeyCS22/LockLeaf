@@ -19,8 +19,21 @@ export function toast(msg, type = 'ok') {
   let box = document.getElementById('toasts');
   if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.append(box); }
   const t = document.createElement('div'); t.className = 'toast ' + type; t.setAttribute('role', type === 'err' ? 'alert' : 'status');
-  const m = document.createElement('span'); m.textContent = msg; const x = document.createElement('button'); x.textContent = '×'; x.className = 'tx'; x.setAttribute('aria-label', 'Dismiss'); x.onclick = () => t.remove();
-  t.append(m, x); box.append(t); while (box.children.length > (innerWidth < 680 ? 2 : 4)) box.firstElementChild.remove(); setTimeout(() => t.remove(), type === 'err' ? 7000 : 4000);
+  const m = document.createElement('span'); m.textContent = msg; const x = document.createElement('button'); x.textContent = '×'; x.className = 'tx'; x.setAttribute('aria-label', 'Dismiss'); x.onclick = () => dismissToast(t);
+  t.append(m, x); box.append(t); while (box.children.length > (innerWidth < 680 ? 2 : 4)) box.firstElementChild.remove(); setTimeout(() => { if (!t.dataset.sticky) dismissToast(t); }, type === 'err' ? 7000 : 4000);
+  return t;
+}
+export function dismissToast(t) { if (!t?.isConnected || t.classList.contains('leaving')) return; t.classList.add('leaving'); setTimeout(() => t.remove(), 180); }
+// A toast with a progress bar, for downloads and other long actions. update(0..1 or null, text); done(msg); fail(msg)
+export function progressToast(label) {
+  const t = toast(label); t.classList.add('progress'); const bar = document.createElement('progress'); bar.max = 1; t.querySelector('span').append(bar);
+  const text = t.querySelector('span').firstChild;
+  t.dataset.sticky = '1';                                  // stays until done() or fail()
+  return {
+    update(f, msg) { if (msg) text.textContent = msg; if (f === null || f === undefined) bar.removeAttribute('value'); else bar.value = Math.max(0, Math.min(1, f)); },
+    done(msg) { bar.value = 1; if (msg) text.textContent = msg; setTimeout(() => dismissToast(t), 1600); },
+    fail(msg) { t.classList.add('err'); bar.remove(); if (msg) text.textContent = msg; setTimeout(() => dismissToast(t), 6000); },
+  };
 }
 export function setTheme(mode) { // light | dark | system
   localStorage.setItem('ll-theme', mode);

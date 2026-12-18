@@ -16,14 +16,16 @@ const KIND_LABEL = { highlight: 'Highlight', comment: 'Comment', note: 'Note', b
 
 export async function openViewer(doc, { page: startPage = 1 } = {}) {
   const v = document.getElementById('viewer'), kind = kindOf(doc), annotatable = kind === 'pdf' && S.v3;
-  let pdf = null, page = Math.max(1, startPage | 0), scale = 1, task = null, notes = [], mode = null, color = COLORS[0], sideOpen = annotatable && window.innerWidth > 900;
+  // fitMode 'auto': page width fits the screen but is never enlarged past 125 %; 'width': fills the width; null: manual zoom.
+  let pdf = null, page = Math.max(1, startPage | 0), scale = 1, fitMode = 'auto', task = null, notes = [], mode = null, color = COLORS[0], sideOpen = annotatable && window.innerWidth > 1100;
   v.innerHTML = `<div class="v-bar">
       <button class="v-btn" data-v="close" aria-label="Close viewer"><i data-lucide="x"></i></button>
       <div class="v-title"><strong>${esc(doc.name)}</strong><span>${esc(extOf(doc.original_filename || doc.name).toUpperCase() || 'File')}, ${fmtSize(doc.file_size)}, uploaded ${fmtDate(doc.created_at)}</span></div>
-      ${kind === 'pdf' ? `<div class="v-group"><button class="v-btn" data-v="prev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button><label class="v-page-input"><input id="vPage" inputmode="numeric" aria-label="Page number" value="${page}"><span id="vPages">/ –</span></label><button class="v-btn" data-v="next" aria-label="Next page"><i data-lucide="chevron-right"></i></button></div>` : ''}
+      <div class="v-controls">${kind === 'pdf' ? `<div class="v-group"><button class="v-btn" data-v="prev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button><label class="v-page-input"><input id="vPage" inputmode="numeric" aria-label="Page number" value="${page}"><span id="vPages">/ –</span></label><button class="v-btn" data-v="next" aria-label="Next page"><i data-lucide="chevron-right"></i></button></div>` : ''}
       ${kind === 'pdf' || kind === 'img' ? `<div class="v-group"><button class="v-btn" data-v="out" aria-label="Zoom out"><i data-lucide="zoom-out"></i></button><button class="v-btn" data-v="fit">Fit</button><button class="v-btn" data-v="in" aria-label="Zoom in"><i data-lucide="zoom-in"></i></button></div>` : ''}
       ${annotatable ? `<div class="v-group v-tools"><button class="v-btn" data-v="mode-note" title="Click on the page to add a note"><i data-lucide="sticky-note"></i><span>Note</span></button><button class="v-btn" data-v="bookmark"><i data-lucide="bookmark"></i><span>Bookmark</span></button><button class="v-btn" data-v="side" aria-pressed="${sideOpen}"><i data-lucide="panel-right"></i><span>Annotations</span></button></div>` : ''}
-      <div class="v-group"><button class="v-btn" data-v="full" aria-label="Full screen"><i data-lucide="maximize"></i></button><button class="v-btn primary" data-v="dl"><i data-lucide="download"></i><span>Download</span></button></div>
+      <div class="v-group v-full"><button class="v-btn" data-v="full" aria-label="Full screen"><i data-lucide="maximize"></i></button></div></div>
+      <button class="v-btn primary v-dl" data-v="dl"><i data-lucide="download"></i><span>Download</span></button>
     </div>
     <div class="v-main"><div class="v-stage" id="vStage"><p class="v-msg">Opening…</p></div>${annotatable ? `<aside class="v-side" id="vSide" ${sideOpen ? '' : 'hidden'}><div class="v-side-head"><h3>Annotations</h3><span id="vCount"></span></div><p class="v-help">Select text to highlight or comment. Use Note to pin a remark anywhere on a page.</p><div id="vList"></div></aside>` : ''}</div>
     <div class="sel-tools" id="selTools" hidden>${COLORS.map((c, i) => `<button class="swatch" data-color="${c}" style="--sw:${c}" aria-label="Highlight colour ${i + 1}" ${i === 0 ? 'aria-pressed="true"' : ''}></button>`).join('')}<button class="v-btn" data-v="hl"><i data-lucide="highlighter"></i>Highlight</button><button class="v-btn" data-v="cm"><i data-lucide="message-square-plus"></i>Comment</button></div>`;
@@ -31,10 +33,16 @@ export async function openViewer(doc, { page: startPage = 1 } = {}) {
   const stage = v.querySelector('#vStage'); markAccess(doc, 'preview');
 
   const pageEl = () => stage.querySelector('.v-page');
+  const stagePad = () => { const cs = getComputedStyle(stage); return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); };
+  const fitScale = pg => { const w = Math.max(160, stage.clientWidth - stagePad() - 2), natural = pg.getViewport({ scale: 1.25 }).width, fit = w / natural; return Math.max(0.2, fitMode === 'width' ? Math.min(fit, 4) : Math.min(fit, 1)); };
   async function draw() {
     if (!pdf) return;
     task?.cancel?.();
-    const pg = await pdf.getPage(page), cssVp = pg.getViewport({ scale: scale * 1.25 }), dpr = Math.min(window.devicePixelRatio || 1, 2), vp = pg.getViewport({ scale: scale * 1.25 * dpr });
+    const pg = await pdf.getPage(page);
+    if (fitMode) scale = fitScale(pg);
+    const cssVp = pg.getViewport({ scale: scale * 1.25 });
+    let dpr = Math.min(window.devicePixelRatio || 1, 2); while (cssVp.width * cssVp.height * dpr * dpr > 16e6 && dpr > 0.5) dpr -= 0.25;   // iOS canvas limit
+    const vp = pg.getViewport({ scale: scale * 1.25 * dpr });
     stage.innerHTML = `<div class="v-page" style="width:${cssVp.width}px;height:${cssVp.height}px"><canvas></canvas><div class="textLayer"></div><div class="anno-layer"></div></div>`;
     const c = stage.querySelector('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = cssVp.width + 'px'; c.style.height = cssVp.height + 'px';
     try { task = pg.render({ canvasContext: c.getContext('2d'), viewport: vp }); await task.promise; } catch (e) { if (e?.name !== 'RenderingCancelledException') console.warn(e); }
@@ -113,9 +121,13 @@ export async function openViewer(doc, { page: startPage = 1 } = {}) {
     } else stage.innerHTML = '<p class="v-msg">Preview is not available for this file type. You can still download it.</p>';
   } catch (e) { console.warn(e); stage.innerHTML = '<p class="v-msg">This file could not be opened. Close the viewer and try again.</p>'; }
 
-  const fit = async () => { if (kind === 'img') { scale = 1; const i = v.querySelector('#vImg'); i.style.width = ''; i.style.maxWidth = '100%'; return; } if (!pdf) return; const pg = await pdf.getPage(page); scale = Math.max(0.3, (stage.clientWidth - 40) / (pg.getViewport({ scale: 1.25 }).width)); draw(); };
-  const zoomImg = () => { const i = v.querySelector('#vImg'); i.style.maxWidth = 'none'; i.style.width = scale * 100 + '%'; };
-  const close = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('selectionchange', onSelect); v.hidden = true; v.innerHTML = ''; pdf?.destroy(); document.body.classList.remove('viewer-open'); if (document.fullscreenElement) document.exitFullscreen(); };
+  const fit = async () => { if (kind === 'img') { scale = 1; const i = v.querySelector('#vImg'); i.style.width = ''; i.style.maxWidth = ''; i.classList.remove('zoomed'); return; } if (!pdf) return; fitMode = fitMode === 'width' ? 'auto' : 'width'; draw(); };
+  const zoomImg = () => { const i = v.querySelector('#vImg'); i.classList.add('zoomed'); i.style.maxWidth = 'none'; i.style.width = scale * 100 + '%'; };
+  // Re-fit when the screen rotates, the window is resized or the annotations panel opens or closes.
+  let fitTimer = 0, lastW = stage.clientWidth;
+  const ro = new ResizeObserver(() => { if (!pdf || !fitMode || Math.abs(stage.clientWidth - lastW) < 4) return; lastW = stage.clientWidth; clearTimeout(fitTimer); fitTimer = setTimeout(draw, 120); });
+  ro.observe(stage);
+  const close = () => { ro.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('selectionchange', onSelect); v.hidden = true; v.innerHTML = ''; pdf?.destroy(); document.body.classList.remove('viewer-open'); if (document.fullscreenElement) document.exitFullscreen(); };
   const onKey = e => {
     if (document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { if (mode) { mode = null; stage.classList.remove('placing'); } else close(); }
@@ -141,8 +153,8 @@ export async function openViewer(doc, { page: startPage = 1 } = {}) {
     const a = e.target.closest('[data-v]')?.dataset.v; if (!a) return;
     if (a === 'prev' && pdf && page > 1) { page--; draw(); }
     if (a === 'next' && pdf && page < pdf.numPages) { page++; draw(); }
-    if (a === 'in') { scale = Math.min(scale + 0.25, 4); kind === 'img' ? zoomImg() : draw(); }
-    if (a === 'out') { scale = Math.max(scale - 0.25, 0.25); kind === 'img' ? zoomImg() : draw(); }
+    if (a === 'in') { fitMode = null; scale = Math.min(scale * 1.2, 4); kind === 'img' ? zoomImg() : draw(); }
+    if (a === 'out') { fitMode = null; scale = Math.max(scale / 1.2, 0.2); kind === 'img' ? zoomImg() : draw(); }
     if (a === 'fit') fit();
     if (a === 'full') document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.();
     if (a === 'dl') downloadDocument(doc).catch(err => fail(err, 'Download failed. Try again.'));

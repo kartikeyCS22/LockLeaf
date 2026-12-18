@@ -142,7 +142,7 @@ export async function createShareLink(doc) {
     body: `<p class="lead">Anyone with the link can open “${esc(doc.name)}” until it expires. Add a password for extra protection.</p>
       <div class="form-grid"><label class="field">Expires after<select name="exp"><option value="1">1 hour</option><option value="24">1 day</option><option value="72" selected>3 days</option><option value="168">7 days</option><option value="720">30 days</option></select></label>
       <label class="field">Download limit<input name="max" type="number" min="1" max="10000" placeholder="No limit"></label></div>
-      <label class="field">Password (optional)<input name="pw" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters"></label>
+      <div class="field"><label for="slpw">Password (optional)</label><div class="pw-field"><input id="slpw" name="pw" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" spellcheck="false"><button type="button" class="pw-toggle" data-toggle-pw="slpw" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button></div></div>
       <label class="check"><input type="checkbox" name="dl" checked> Allow downloading (otherwise view only)</label>
       <label class="field">Label (only you see this)<input name="label" maxlength="80" placeholder="For example Sent to the CA"></label>`,
     onOk: async d => {
@@ -154,9 +154,9 @@ export async function createShareLink(doc) {
   const url = new URL('share.html', location.href); url.hash = 't=' + res.token;
   await modal({ title: 'Share link created', cancel: 'Close', hideOk: true,
     body: `<p class="lead">Copy the link now. For your security it is only shown once; you can revoke it any time from Shared files.</p>
-      <div class="copy-field"><input readonly value="${esc(url.href)}" id="shareUrl" aria-label="Share link"><button type="button" class="btn primary" id="copyShare"><i data-lucide="copy"></i>Copy</button></div>
-      <p class="hint">Expires ${esc(fmtDateTime(res.expires_at))}.${res.hasPassword ? ' Send the password separately.' : ''}</p>`,
-    onOpen: d => { d.querySelector('#copyShare').onclick = () => copyText(url.href, 'Link copied.'); d.querySelector('#shareUrl').select(); } });
+      <div class="copy-field"><input readonly value="${esc(url.href)}" id="shareUrl" aria-label="Share link"><button type="button" class="btn primary" id="copyShare"><i data-lucide="copy"></i>Copy</button>${navigator.share ? '<button type="button" class="btn" id="nativeShare"><i data-lucide="share-2"></i>Share</button>' : ''}</div>
+      <p class="hint">Expires ${esc(fmtDateTime(res.expires_at))}.${res.hasPassword ? ' Send the password separately, not in the same message.' : ''} Anyone with the link can open it in any browser, without a LockLeaf account.</p>`,
+    onOpen: d => { d.querySelector('#copyShare').onclick = () => copyText(url.href, 'Link copied.'); d.querySelector('#nativeShare')?.addEventListener('click', () => navigator.share({ title: doc.name, url: url.href }).catch(() => {})); d.querySelector('#shareUrl').select(); } });
 }
 
 function pickNewVersion(doc, reload) {

@@ -1,6 +1,6 @@
 {
   "name": "lockleaf-test-stack",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Local Supabase stand-in and automated tests for LockLeaf. Runs only against a local PostgreSQL on 127.0.0.1:54322.",
@@ -16,7 +16,11 @@
     "test:smoke": "node suites/smoke.mjs",
     "test:edge": "node suites/edge.test.mjs",
     "test:e2e": "node suites/e2e.test.mjs",
-    "fixtures": "node suites/fixtures.mjs"
+    "fixtures": "node suites/fixtures.mjs",
+    "test:part4-sql": "node suites/part4.sql.test.mjs",
+    "test:part4-edge": "node suites/part4.edge.test.mjs",
+    "test:part4-e2e": "node suites/part4.e2e.mjs",
+    "test:all": "./run-all.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

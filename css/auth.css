@@ -7,3 +7,19 @@
 @media(max-width:850px){.auth-shell{grid-template-columns:minmax(0,1fr)}.auth-story{display:none}.auth-panel{min-height:100vh;padding:1.5rem}.auth-mobile-brand{display:block;width:min(440px,100%);margin:0 auto 2rem}.auth-mobile-brand .logo{font-size:1.15rem}.auth-mobile-brand img{width:30px}.auth-card{width:min(440px,100%)}.signup-card{padding:0}}
 @media(max-width:420px){.auth-panel{display:block;padding:1.1rem 1rem 2rem}.auth-mobile-brand{margin-bottom:2.2rem}.auth-card h2{font-size:1.65rem}.auth-card input:not([type=checkbox]){padding:.78rem .8rem}.auth-submit{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.auth-shell *{transition:none!important;animation:none!important}}
+/* Part 4: entrance and exit motion for the sign-in pages */
+@keyframes au-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes au-fade{from{opacity:0}to{opacity:1}}
+@keyframes au-float{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-12deg) translateY(-6px)}}
+.auth-card{animation:au-rise .42s cubic-bezier(.2,.8,.2,1) both}
+.auth-mobile-brand{animation:au-fade .4s ease-out both}
+.story-copy>*{animation:au-rise .5s cubic-bezier(.2,.8,.2,1) both}.story-copy>:nth-child(2){animation-delay:.06s}.story-copy>:nth-child(3){animation-delay:.12s}
+.art-leaf{animation:au-float 6s ease-in-out infinite}.art-card{animation:au-rise .6s .2s cubic-bezier(.2,.8,.2,1) both}
+.msg:not(:empty){animation:au-rise .22s ease-out}
+#resetForm:not([hidden]){animation:au-rise .3s ease-out}
+.auth-submit{transition:background .15s,box-shadow .15s,transform .12s}.auth-submit:active{transform:scale(.985)}
+.auth-card input:not([type=checkbox]){transition:border-color .15s,box-shadow .15s}
+body.leaving .auth-panel>*{animation:none;transition:opacity .18s ease-in,transform .18s ease-in;opacity:0;transform:translateY(-6px)}
+body.leaving .auth-story{transition:opacity .25s ease-in;opacity:.85}
+@media(prefers-reduced-motion:reduce){.auth-card,.story-copy>*,.art-leaf,.art-card,.auth-mobile-brand,.msg,#resetForm{animation:none!important}body.leaving .auth-panel>*{transition:none}}
+.pw{margin-top:.42rem}.pw input{margin-top:0!important}.pw button{transform:translateY(-50%);border-radius:7px;min-width:52px;min-height:34px}.pw button:hover{background:color-mix(in srgb,var(--emerald) 10%,transparent)}

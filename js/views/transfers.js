@@ -5,6 +5,7 @@ import { S, refreshBadges, usage } from '../store.js';
 import { pageHead, icons, emptyState, errorBox, skeleton, modal, confirmDialog, fail, toast, errorMessage, iconFor, catClass, fmtDateTime, relTime, timeTag, statusBadge, plural, segmented } from '../ui.js';
 import { pickDocuments } from '../picker.js';
 import { go, href } from '../router.js';
+import { callFunction, problemMessage } from '../edge.js';
 
 export const MSG = {
   found: 'LockLeaf account found. You can send files to this user.',
@@ -123,6 +124,7 @@ function transferCard(t, dir, focus) {
     ${t.message ? `<blockquote class="transfer-msg">${esc(t.message)}</blockquote>` : ''}
     ${t.last_error && ['pending', 'failed'].includes(t.status) ? `<p class="transfer-error"><i data-lucide="circle-alert"></i>${esc(t.last_error)}</p>` : ''}
     <details class="transfer-files" ${t.id === focus || items.length <= 3 ? 'open' : ''}><summary>File details</summary><ul>${items.map(i => `<li><span class="file-ico ${catClass({ name: i.filename })}"><i data-lucide="${iconFor({ name: i.filename })}"></i></span><span class="tf-name">${esc(i.filename)}<small>${esc((i.file_extension || extOf(i.filename) || 'file').toUpperCase())} file</small></span><span class="tf-size">${fmtSize(i.file_size)}</span>${dir === 'in' && i.recipient_file_id ? `<a class="link" href="${href('files')}" data-open-doc="${i.recipient_file_id}">Open</a>` : ''}</li>`).join('')}</ul></details>
+    ${dir === 'in' && t.status === 'pending' ? '<p class="transfer-progress" role="status" aria-live="polite" hidden></p>' : ''}
     <footer class="transfer-acts">${dir === 'in' && t.status === 'pending' ? `<button class="btn ghost" data-t="reject">Reject</button><button class="btn primary" data-t="accept"><i data-lucide="check"></i>Accept transfer</button>`
       : dir === 'in' && t.status === 'accepting' ? '<span class="muted">Copying files…</span>'
       : dir === 'out' && t.status === 'pending' ? '<button class="btn ghost danger" data-t="cancel">Cancel transfer</button>'
@@ -174,32 +176,47 @@ export async function renderInbox(main, { view, args, signal }) {
   load();
 }
 
+// One acceptance per transfer at a time from this tab (the server also serialises acceptance with a lease).
+const accepting = new Set();
+const NOT_PENDING = { accepted: 'You already accepted this transfer.', rejected: 'You rejected this transfer earlier, so it can no longer be accepted.',
+  cancelled: 'The sender cancelled this transfer.', expired: 'This transfer has expired and can no longer be accepted.', failed: 'This transfer failed and can no longer be accepted. Ask the sender to send it again.' };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
 async function accept(t, btn, reload) {
+  if (accepting.has(t.id)) return;
   const used = await usage().catch(() => S.used), free = Math.max(0, QUOTA - used);
   const ok = await modal({ title: 'Accept transfer?', ok: 'Accept and save files',
     body: `<p class="lead">${plural(t.file_count, 'file')} (${fmtSize(t.total_bytes)}) from ${esc(t.sender_name || t.sender_email)} will be copied into a folder called “Received files”.</p>
       <p class="hint">You have ${fmtSize(free)} free.${t.total_bytes > free ? ' That is not enough space for these files; free up space first.' : ''} Each copy is checked with SHA-256 before it is added.</p>` });
-  if (!ok) return;
-  btn.disabled = true; btn.classList.add('busy'); btn.closest('.transfer')?.classList.add('working');
+  if (!ok || accepting.has(t.id)) return;
+  accepting.add(t.id);
+  const card = btn.closest('.transfer'); card?.querySelectorAll('[data-t]').forEach(b => { b.disabled = true; }); btn.classList.add('busy'); card?.classList.add('working');
+  const status = card?.querySelector('.transfer-progress'); if (status) { status.hidden = false; status.textContent = 'Copying and verifying files…'; }
+  let accepted = false;
   try {
-    let out, attempts = 0;
-    do {
-      attempts++;
-      const { data, error } = await sb.functions.invoke('transfer-accept', { body: { transfer_id: t.id } });
-      if (error) {
-        const status = error.context?.status;
-        if (status === 404) throw new Error('The transfer service is not set up on this LockLeaf project yet. Deploy the transfer-accept Edge Function (see the README).');
-        if (status === 401) throw new Error('Your session has expired. Sign in again to accept transfers.');
-        let body = null; try { body = await error.context?.json?.(); } catch { /* not JSON */ }
-        out = body || { status: 'retry', error: 'The transfer service could not be reached. Try again.' };
-      } else out = data;
-    } while (out?.status === 'retry' && (out.resumable || attempts < 2) && attempts < 4);
-    if (out.status === 'accepted') { toast(out.already ? 'This transfer was already accepted.' : `Saved ${plural(t.file_count, 'file')} to Received files.`); document.dispatchEvent(new Event('ll:files')); }
+    let out = null, refreshed = false;
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      const r = await callFunction('transfer-accept', { transfer_id: t.id }, { user: true });
+      if (!r.ok && r.problem === 'session' && !refreshed) { refreshed = true; const { error } = await sb.auth.refreshSession(); if (!error) { attempt--; continue; } }
+      if (!r.ok && r.problem) throw new Error(problemMessage(r, 'transfer-accept'));
+      out = r.data || { status: 'retry', error: 'The transfer service sent an empty answer.' };
+      if (out.status === 'retry' && (out.resumable || attempt < 2)) { if (status) status.textContent = out.resumable ? 'Continuing where it left off…' : 'Retrying…'; await pause(700); continue; }
+      break;
+    }
+    if (out.status === 'accepted') {
+      accepted = true;
+      toast(out.already ? 'This transfer was already accepted. The files are in Received files.' : `Saved ${plural(t.file_count, 'file')} to Received files. Each copy matched its SHA-256 checksum.`);
+      document.dispatchEvent(new Event('ll:files')); refreshBadges().catch(() => {});
+    }
     else if (out.status === 'quota_exceeded') toast(`Not enough storage: these files need ${fmtSize(out.needed)} and you have ${fmtSize(out.available)} free. Free up space and try again.`, 'err');
-    else if (out.status === 'in_progress') toast('This transfer is already being accepted. Refresh in a moment.', 'err');
-    else if (out.status === 'expired') toast('This transfer has expired and can no longer be accepted.', 'err');
-    else if (out.status === 'not_pending') toast('This transfer is no longer available.', 'err');
+    else if (out.status === 'in_progress') toast('This transfer is already being accepted, perhaps in another tab. Refresh in a moment.', 'err');
+    else if (out.status === 'expired') toast(NOT_PENDING.expired, 'err');
+    else if (out.status === 'not_pending') toast(NOT_PENDING[out.transfer_status] || 'This transfer is no longer available.', 'err');
+    else if (out.status === 'forbidden' || out.status === 'not_found') toast('This transfer was not sent to your account, or it no longer exists.', 'err');
+    else if (out.status === 'failed') toast(out.error || 'The files could not be copied. The sender has been told.', 'err');
     else toast(out.error || 'The files could not be accepted. Try again.', 'err');
-  } catch (e) { fail(e); }
-  reload();
+  } catch (e) { fail(e, 'The files could not be accepted. Try again.'); }
+  finally { accepting.delete(t.id); }
+  // Show the result: an accepted transfer moves to History, focused, with its "Open" links.
+  if (accepted) go('incoming', t.id); else reload();
 }

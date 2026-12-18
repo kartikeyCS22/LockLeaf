@@ -89,7 +89,7 @@ export async function render(main, { args, signal }) {
       if (tool === 'delete') { const keep = pages.filter(p => !p.removed); results = [{ name: `${stem(s.name)} (edited).pdf`, bytes: await ops.deletePages(PDFLib, s.buf.slice(0), pages.filter(p => p.removed).map(p => p.page)), pages: keep.length, versionOf: s.doc }]; }
       if (tool === 'rotate' || tool === 'reorder') { results = [{ name: `${stem(s.name)} (${tool === 'rotate' ? 'rotated' : 'reordered'}).pdf`, bytes: await ops.applyPageEdits(PDFLib, s.buf.slice(0), pages.map(p => ({ page: p.page, rotate: p.rotate }))), pages: pages.length, versionOf: s.doc }]; }
       if (tool === 'extract' || tool === 'split' || tool === 'merge') results.forEach(r => { r.versionOf = null; });
-      toast(results.length > 1 ? `Created ${results.length} PDFs.` : 'PDF ready.'); drawResults(); $m('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast(results.length > 1 ? `Created ${results.length} PDFs.` : 'PDF ready.'); drawResults(); $m('#results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } catch (e) { fail(e, 'The PDF could not be processed.'); }
     finally { btn.disabled = false; btn.classList.remove('busy'); }
   }

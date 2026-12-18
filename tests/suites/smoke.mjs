@@ -50,8 +50,11 @@ const an = await mk().functions.invoke('transfer-accept', { body: { transfer_id:
 // share link via Edge Function
 const sl = await A.rpc('create_share_link', { p_document_id: d1.id, p_expires_in_hours: 2, p_password: 'secret12', p_allow_download: true });
 const anon = mk();
-const m1 = await anon.functions.invoke('share-access', { body: { token: sl.data.token, action: 'meta' } }); ok('share needs password', m1.data?.status === 'password_required');
-const m2 = await anon.functions.invoke('share-access', { body: { token: sl.data.token, password: 'secret12', action: 'download' } });
+// Visitors call share-access the way share.html does (js/edge.js): the project key on "apikey", and as a Bearer
+// token only when it is a legacy JWT key. supabase-js would send a publishable key as Bearer, which the platform refuses.
+const visitor = body => fetch(`${BASE}/functions/v1/share-access`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, ...(ANON.startsWith('eyJ') ? { Authorization: 'Bearer ' + ANON } : {}) }, body: JSON.stringify(body) }).then(async r => ({ data: await r.json() }));
+const m1 = await visitor({ token: sl.data.token, action: 'meta' }); ok('share needs password', m1.data?.status === 'password_required');
+const m2 = await visitor({ token: sl.data.token, password: 'secret12', action: 'download' });
 ok('share download URL works', m2.data?.status === 'ok' && (await fetch(m2.data.url)).ok, JSON.stringify(m2.data));
 const so = await A.auth.signOut({ scope: 'others' }); ok('signOut others', !so.error);
 const bOut = await B.auth.signOut(); const after = await B.from('documents').select('id'); ok('signed-out client sees nothing', (after.data || []).length === 0);

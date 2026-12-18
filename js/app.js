@@ -20,9 +20,9 @@ const VIEWS = {
   collections: [() => import('./views/collections.js'), 1], send: [() => import('./views/transfers.js'), 1, 'renderSend'], incoming: [() => import('./views/transfers.js'), 1, 'renderInbox'], outgoing: [() => import('./views/transfers.js'), 1, 'renderInbox'],
   classify: [() => import('./views/classify.js'), 1], tags: [() => import('./views/tags.js'), 1], insights: [() => import('./views/insights.js'), 1], activity: [() => import('./views/activity.js')], search: [() => import('./views/search.js'), 1],
   'pdf-tools': [() => import('./views/pdftools.js'), 1], compare: [() => import('./views/compare.js'), 1], versions: [() => import('./views/versions.js'), 1],
-  security: [() => import('./views/security.js'), 1], vault: [() => import('./views/vault.js'), 1], shared: [() => import('./views/shares.js'), 1],
+  security: [() => import('./views/security.js'), 1], vault: [() => import('./views/vault.js'), 1], 'vault-recovery': [() => import('./views/vaultrecovery.js'), 1], shared: [() => import('./views/shares.js'), 1],
   notifications: [() => import('./views/notifications.js'), 1], settings: [() => import('./views/settings.js')] };
-const NAV_OF = { results: 'files', search: 'files' };
+const NAV_OF = { results: 'files', search: 'files', 'vault-recovery': 'vault' };
 const main = $('#main'); let ctrl = null, renderSeq = 0;
 
 function drawNav() {
@@ -53,6 +53,8 @@ async function render() {
     const mod = await (entry || VIEWS.overview)[0]();
     if (seq !== renderSeq) return;
     await mod[(entry || VIEWS.overview)[2] || 'render'](main, { view, args, signal: ctrl.signal });
+    // Entrance animation for the new page only: the class is removed again so content a view adds later doesn't move under the pointer.
+    if (seq === renderSeq) { main.classList.remove('view-enter'); void main.offsetWidth; main.classList.add('view-enter'); setTimeout(() => { if (seq === renderSeq) main.classList.remove('view-enter'); }, 480); }
     const title = main.querySelector('h1')?.textContent?.trim(); document.title = title ? `${title} – LockLeaf` : 'LockLeaf';
   } catch (e) {
     if (seq !== renderSeq) return; console.warn('[LockLeaf] view failed', e);
@@ -62,7 +64,7 @@ async function render() {
 }
 
 function wireHeader() {
-  const mq = matchMedia('(max-width: 680px)'), ph = () => { $('#search').placeholder = mq.matches ? 'Search' : 'Search files and folders'; }; mq.addEventListener?.('change', ph); ph();
+  const mq = matchMedia('(max-width: 900px)'), ph = () => { $('#search').placeholder = mq.matches ? 'Search' : 'Search files and folders'; }; mq.addEventListener?.('change', ph); ph();
   $('#menu').onclick = () => { const open = !$('#sidebar').classList.contains('open'); $('#sidebar').classList.toggle('open', open); $('#navOverlay').hidden = !open; document.body.classList.toggle('nav-open', open); $('#menu').setAttribute('aria-expanded', String(open)); if (open) $('#nav a.active, #nav a')?.focus(); };
   $('#navOverlay').onclick = closeNav;
   $('#nav').addEventListener('click', e => { if (e.target.closest('a')) closeNav(); });
@@ -91,6 +93,7 @@ async function doLogout() { try { if (S.v3) await sb.rpc('record_security_event'
 function live() {
   document.addEventListener('ll:badges', drawBadges);
   document.addEventListener('ll:profile', headerUser);
+  document.addEventListener('ll:theme', syncThemeIcon);
   const softRefresh = () => { if (['overview', 'files', 'recent', 'favourites'].includes(route().view) && !document.querySelector('dialog[open]') && !drawerOpen()) refresh(); };
   onUploadsSettled.add(() => { clearFolderCache(); softRefresh(); });
   document.addEventListener('ll:files', softRefresh);
@@ -125,12 +128,23 @@ async function housekeeping() {
   } catch (e) { console.warn('Housekeeping skipped:', e.message); }
 }
 
+// A Private Vault recovery e-mail opens dashboard.html?vault_recovery=<request>.<token>#access_token=…
+// Supabase Auth reads the #fragment to sign the user in, so the address is only tidied up after that.
+function captureVaultRecovery() {
+  const v = new URLSearchParams(location.search).get('vault_recovery'); if (!v) return null;
+  if (/error_code=|error_description=/.test(location.hash)) return 'failed';
+  sessionStorage.setItem('ll-vault-recovery', v); return 'ok';
+}
+
 (async () => {
+  const recovering = captureVaultRecovery();
+  if (recovering === 'failed') { location.replace('login.html?link=expired'); return; }
   const session = await requireSession(); if (!session) return;
+  if (recovering) history.replaceState(null, '', location.pathname + '#/vault-recovery');
   S.user = session.user; S.name = session.user.user_metadata?.full_name || '';
   await detectV3();
   await Promise.allSettled([loadProfile(), loadFolders(), loadTags(), loadCollections()]);
-  if (!S.v3) { const b = $('#upgradeBanner'); b.hidden = false; b.innerHTML = '<i data-lucide="database"></i><p><strong>Database upgrade needed.</strong> Run migrations 006 to 009 from the README in the Supabase SQL Editor to turn on transfers, collections, tags, versions, the vault and the other 3.0 features. Your existing files keep working meanwhile.</p>'; icons(b); }
+  if (!S.v3) { const b = $('#upgradeBanner'); b.hidden = false; b.innerHTML = '<i data-lucide="database"></i><p><strong>Database upgrade needed.</strong> Run migrations 006 to 010 from the README in the Supabase SQL Editor to turn on transfers, collections, tags, versions, the vault and the other 3.0 features. Your existing files keep working meanwhile.</p>'; icons(b); }
   drawNav(); headerUser(); wireHeader(); live();
   if (S.v3) refreshBadges().catch(() => {});
   onRoute(render); render();

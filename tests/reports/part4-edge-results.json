@@ -1,0 +1,68 @@
+[
+ {
+  "section": "Part 4 Edge",
+  "name": "service key: SUPABASE_SECRET_KEYS (new API keys) is preferred over the legacy key",
+  "status": "PASS",
+  "evidence": "SUPABASE_SECRET_KEYS"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "service key: falls back to SUPABASE_SERVICE_ROLE_KEY, then to none",
+  "status": "PASS",
+  "evidence": "legacy; null; first named key"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "without a service key the functions answer \"misconfigured\" instead of failing to boot",
+  "status": "PASS",
+  "evidence": "no_service_key, CORS headers present"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "a refused service key is reported as such (not as an expired user session)",
+  "status": "PASS",
+  "evidence": "service_key_rejected"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "CORS preflight allows the headers browsers send",
+  "status": "PASS",
+  "evidence": "authorization, x-client-info, apikey, content-type, x-region"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "share-access health check: ready",
+  "status": "PASS",
+  "evidence": "SUPABASE_SECRET_KEYS"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "share-access with the project key on \"apikey\" only works for anonymous visitors",
+  "status": "PASS",
+  "evidence": "not_found (link unknown), as expected"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "root cause: a publishable key sent as \"Authorization: Bearer\" is refused by the platform",
+  "status": "PASS",
+  "evidence": "401 Invalid JWT, the same as supabase.functions.invoke from a visitor's browser"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "transfer-accept health check with a signed-in user: ready",
+  "status": "PASS",
+  "evidence": "SUPABASE_SECRET_KEYS"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "transfer-accept without a user session: 401 with LockLeaf's own status (told apart from a platform refusal)",
+  "status": "PASS",
+  "evidence": "unauthorized"
+ },
+ {
+  "section": "Part 4 Edge",
+  "name": "a function that is not deployed returns 404 without a LockLeaf status",
+  "status": "PASS",
+  "evidence": "Requested function was not found"
+ }
+]

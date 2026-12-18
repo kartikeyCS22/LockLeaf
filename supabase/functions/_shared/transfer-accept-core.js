@@ -19,11 +19,35 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-region',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
 export const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+// The service (secret) key the platform gives every Edge Function. Projects that moved to the new
+// publishable/secret API keys get SUPABASE_SECRET_KEYS, a JSON object of named keys; once their legacy
+// keys are disabled, the legacy SUPABASE_SERVICE_ROLE_KEY no longer works. So the new key comes first.
+export function resolveServiceKey(getEnv) {
+  const raw = getEnv('SUPABASE_SECRET_KEYS');
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw);
+      const key = typeof keys === 'string' ? keys : keys?.default || Object.values(keys || {}).find(v => typeof v === 'string' && v);
+      if (key) return { key, source: 'SUPABASE_SECRET_KEYS' };
+    } catch { /* not JSON: ignore and fall back */ }
+  }
+  for (const name of ['SUPABASE_SERVICE_ROLE_KEY', 'LOCKLEAF_SERVICE_KEY']) {
+    const key = getEnv(name);
+    if (key) return { key, source: name };
+  }
+  return null;
+}
+
+// True when an Auth/API error means the function's own key was refused (not the caller's session).
+export const isKeyProblem = err => /api ?key|apikey|legacy|secret key|service.?role|no api key/i.test(`${err?.message || ''} ${err?.code || ''}`)
+  && !/jwt|token|session/i.test(err?.code || '');
 
 class TransferError extends Error {
   constructor(message, retryable) { super(message); this.retryable = retryable; }
@@ -134,17 +158,37 @@ export async function acceptTransfer({ admin, userId, transferId, bucket = 'vaul
 }
 
 // HTTP handler shared by the Deno entry point and the local test gateway.
-export function createTransferAcceptHandler({ admin, bucket = 'vault-documents', log = () => {} }) {
+// `admin` is null when no service key was found; the function then answers with a clear
+// "misconfigured" status instead of failing to boot (which the browser only sees as a CORS error).
+export function createTransferAcceptHandler({ admin, bucket = 'vault-documents', log = () => {}, keySource = null }) {
   return async req => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
     if (req.method !== 'POST') return json({ status: 'method_not_allowed' }, 405);
+    if (!admin) return json({ status: 'misconfigured', reason: 'no_service_key', error: 'The transfer service has no service key. Check the function secrets (SUPABASE_SECRET_KEYS or SUPABASE_SERVICE_ROLE_KEY).' }, 500);
     const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
-    if (!jwt) return json({ status: 'unauthorized', error: 'Sign in again to accept transfers.' }, 401);
-    const { data, error } = await admin.auth.getUser(jwt);
-    const user = data?.user;
-    if (error || !user?.id) return json({ status: 'unauthorized', error: 'Your session has expired. Sign in again.' }, 401);
+    if (!jwt || !jwt.startsWith('eyJ')) return json({ status: 'unauthorized', error: 'Sign in again to accept transfers.' }, 401);
     let body;
     try { body = await req.json(); } catch { return json({ status: 'bad_request' }, 400); }
+    let user = null;
+    try {
+      const { data, error } = await admin.auth.getUser(jwt);
+      if (error && isKeyProblem(error)) {
+        log('service key refused by Auth', error.message);
+        return json({ status: 'misconfigured', reason: 'service_key_rejected', error: 'The transfer service\'s secret key was refused. If you disabled the legacy API keys, make sure the project has a secret key (Settings → API Keys).' }, 500);
+      }
+      user = data?.user;
+    } catch (e) {
+      log('auth lookup failed', e);
+      return json({ status: 'retry', error: 'The sign-in service could not be reached. Try again.' }, 503);
+    }
+    if (!user?.id) return json({ status: 'unauthorized', error: 'Your session has expired. Sign in again.' }, 401);
+
+    if (body?.action === 'health') {
+      // Checks the whole path a real acceptance uses (service key → database function), changing nothing.
+      const { data, error } = await admin.rpc('svc_begin_transfer_accept', { p_transfer_id: crypto.randomUUID(), p_user_id: user.id });
+      if (error) return json({ status: 'misconfigured', reason: isKeyProblem(error) ? 'service_key_rejected' : 'database', error: error.message }, 500);
+      return json({ status: data?.status === 'not_found' ? 'ready' : 'unexpected', key_source: keySource }, 200);
+    }
     const transferId = body?.transfer_id;
     if (typeof transferId !== 'string' || !UUID_RE.test(transferId)) return json({ status: 'bad_request' }, 400);
     try {

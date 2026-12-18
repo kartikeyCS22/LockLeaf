@@ -99,7 +99,7 @@
   "section": "Text comparison",
   "name": "very different large texts fall back safely (no hang)",
   "status": "PASS",
-  "evidence": "188 ms"
+  "evidence": "245 ms"
  },
  {
   "section": "Text comparison",

@@ -638,3 +638,264 @@ body.drawer-locked, body.nav-open, body.viewer-open { overflow: hidden }
 .share-file { display: flex; gap: 16px; align-items: center; margin-bottom: 20px } .share-file .file-ico span { font-size: .6875rem; font-weight: 700 }
 .share-frame { width: 100%; height: 70dvh; border: 1px solid var(--line); border-radius: var(--r-md); margin-top: 18px; background: #fff } .share-img { max-width: 100%; margin-top: 18px; border-radius: var(--r-md) }
 #preview .v-code { margin-top: 18px } .share-note { text-align: center; margin-top: 16px }
+
+/* =====================================================================
+   LockLeaf Part 4: motion, forms, settings, recovery, share page,
+   fit-to-screen document previews and responsive refinements
+   ===================================================================== */
+:root {
+  --ease: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --d1: .12s; --d2: .2s; --d3: .32s;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--leaf) 22%, transparent);
+  --tap: 40px;
+}
+
+/* ---------- motion primitives ---------- */
+@keyframes ll-fade-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes ll-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ll-fade-out { to { opacity: 0 } }
+@keyframes ll-pop-out { to { opacity: 0; transform: translateY(6px) scale(.985) } }
+@keyframes ll-slide-out { to { transform: translateX(28px); opacity: 0 } }
+@keyframes ll-toast-in { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@keyframes ll-toast-out { to { opacity: 0; transform: translateX(16px) } }
+@keyframes ll-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--leaf) 45%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
+#main.view-enter > * { animation: ll-fade-up var(--d3) var(--ease) both }
+#main.view-enter > :nth-child(2) { animation-delay: 30ms } #main.view-enter > :nth-child(3) { animation-delay: 60ms } #main.view-enter > :nth-child(n+4) { animation-delay: 90ms }
+.app-body .app { animation: ll-fade var(--d3) ease-out both }
+dialog.modal.closing { animation: ll-pop-out var(--d1) var(--ease-in) forwards } dialog.modal.closing::backdrop { animation: ll-fade-out var(--d1) forwards }
+dialog::backdrop { animation: ll-fade var(--d2) ease-out }
+.side-drawer-wrap.closing .side-drawer { animation: ll-slide-out var(--d2) var(--ease-in) forwards } .side-drawer-wrap.closing .side-scrim { animation: ll-fade-out var(--d2) forwards }
+.side-scrim { animation: ll-fade var(--d2) ease-out }
+.popover-menu { transform-origin: top right } .bell-panel { transform-origin: top right }
+.toast { animation: ll-toast-in var(--d2) var(--ease) } .toast.leaving { animation: ll-toast-out .18s var(--ease-in) forwards }
+.flash { animation: ll-flash .9s ease-out }
+.nav-overlay { animation: ll-fade var(--d2) ease-out }
+#nav a { transition: background var(--d1), color var(--d1), transform var(--d1) } #nav a:active { transform: scale(.985) }
+.btn, .icon-btn, .v-btn, .segmented button, .tool-tabs button, .doc-tile, .quick-grid > *, .file-card, .folder-tile, .transfer, .text-hit { transition: background var(--d1), border-color var(--d1), box-shadow var(--d2), color var(--d1), transform var(--d1), opacity var(--d1) }
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled), .v-btn:active { transform: scale(.97) }
+.btn.primary:hover { box-shadow: 0 4px 14px color-mix(in srgb, var(--leaf) 28%, transparent) }
+.file-card:hover, .doc-tile:hover, .folder-tile:hover { transform: translateY(-1px) }
+.segmented button[aria-selected=true], .segmented button[aria-checked=true] { transition: background var(--d2), box-shadow var(--d2), color var(--d2) }
+#tlist, #slist, .tab-panel { animation: ll-fade var(--d2) ease-out }
+.skel { position: relative; overflow: hidden }
+.skel.tall { height: 360px }
+
+/* ---------- forms ---------- */
+.field > label, .pw-wrap > label { font-weight: 580; font-size: .8125rem }
+.field .field-msg { margin-top: 0; min-height: 0 } .field .field-msg:empty { display: none }
+input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--coral) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 16%, transparent) !important }
+.pw-field { position: relative; display: flex; align-items: center }
+.pw-field input { padding-right: 46px !important }
+.pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background var(--d1), color var(--d1) }
+.pw-toggle:hover { background: var(--surface-2); color: var(--ink) } .pw-toggle:focus-visible { outline: 2px solid var(--leaf); outline-offset: 0 }
+.pw-toggle svg { width: 17px; height: 17px }
+.pw-rules { list-style: none; margin: -6px 0 14px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: .78rem; color: var(--ink-3) }
+.pw-rules li { display: flex; align-items: center; gap: 6px; transition: color var(--d2) } .pw-rules li svg { width: 14px; height: 14px } .pw-rules li.ok { color: var(--leaf-ink) }
+.panel-title { display: flex; align-items: center; gap: 9px } .panel-title > svg { width: 18px; height: 18px; color: var(--leaf) }
+.panel > .muted { font-size: .875rem; margin: -4px 0 14px }
+.panel-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px }
+.or-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 16px 0 10px; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: .875rem; color: var(--ink-2) }
+
+/* ---------- settings ---------- */
+.settings-layout { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 24px; align-items: start }
+.settings-nav { position: sticky; top: calc(var(--top) + 20px); display: grid; gap: 2px }
+.settings-nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); color: var(--ink-2); font-size: .875rem; font-weight: 540; transition: background var(--d1), color var(--d1) }
+.settings-nav a:hover { background: var(--surface); color: var(--ink) } .settings-nav a svg { width: 17px; height: 17px }
+.settings-grid > .panel { scroll-margin-top: calc(var(--top) + 16px) }
+.status-list { display: grid; gap: 10px; margin: 0 0 16px } .status-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--surface-2); border-radius: var(--r-md) }
+.status-list dt { font-weight: 580; font-size: .875rem } .status-list dd { margin: 0; display: grid; justify-items: end; gap: 2px; text-align: right } .status-list small { color: var(--ink-2); font-size: .75rem }
+.svc-list { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md) }
+.svc-list li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-bottom: 1px solid var(--line) } .svc-list li:last-child { border-bottom: 0 }
+.svc-list li > span:nth-child(2) { flex: 1; min-width: 0 } .svc-list strong { display: block; font-size: .875rem; font-family: var(--mono) } .svc-list small { display: block; color: var(--ink-2); font-size: .78rem; overflow-wrap: anywhere }
+.svc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); flex: none } .svc-list li.ok .svc-dot { background: var(--leaf) } .svc-list li.bad .svc-dot { background: var(--coral) }
+.svc-state { font-size: .75rem; font-weight: 640; color: var(--ink-2); white-space: nowrap } .svc-list li.ok .svc-state { color: var(--leaf-ink) } .svc-list li.bad .svc-state { color: var(--coral-ink) }
+.storage-big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px } .storage-big strong { font-size: 1.5rem; letter-spacing: -.02em; font-weight: 650 } .storage-big span { color: var(--ink-2); font-size: .875rem }
+.theme-pick button svg { width: 15px; height: 15px }
+
+/* ---------- transfers ---------- */
+.transfer-progress { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--transit-soft); color: var(--transit-ink); font-size: .8125rem; font-weight: 560 }
+.transfer-progress::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; flex: none }
+.transfer.working { opacity: 1 } .transfer.working .transfer-acts .btn:not(.busy) { opacity: .55 }
+
+/* ---------- Private Vault: recovery ---------- */
+.vault-card.wide { max-width: 600px }
+.vault-card .btn-row { margin-top: 18px }
+.vault-card .field-msg { color: #9DB2A9 } .vault-card .field-msg.err { color: #F3B0A7 } .vault-card .field-msg.ok { color: #8FDCBE }
+.vault-card .field > label { color: #DCE7E1 }
+.vault-card .pw-toggle { color: #A9BDB4 } .vault-card .pw-toggle:hover { background: rgba(255,255,255,.08); color: #fff }
+.vault-unlock-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.vault-room .link { color: #8FDCBE } .vault-room .back-link { color: #9DB2A9 } .vault-room .back-link:hover { color: #fff }
+.vault-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--r-md); background: rgba(226, 174, 99, .12); border: 1px solid rgba(226, 174, 99, .28); color: #F0D7AE; font-size: .875rem }
+.vault-banner p { flex: 1 1 280px } .vault-banner strong { color: #FBE5C2 } .vault-banner > svg { color: #E2AE63 }
+.rk-box { padding: 16px; border-radius: var(--r-md); background: var(--sunk); border: 1px dashed var(--line-strong); text-align: center; margin-bottom: 12px }
+.rk-box code { font-size: clamp(.9rem, 3.4vw, 1.02rem); letter-spacing: .03em; white-space: nowrap; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; user-select: all }
+.rk-actions { justify-content: center; margin-bottom: 14px }
+.rk-rules { margin: 0 0 14px; padding-left: 18px; color: var(--ink-2); font-size: .8125rem; display: grid; gap: 4px }
+.vault-pdf { min-height: 200px; margin-bottom: 10px }
+#vrKey { font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase }
+
+/* ---------- fit-to-screen PDF reader (share page, vault) ---------- */
+.pdfv { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunk); overflow: hidden }
+.pdfv-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); font-size: .8125rem; color: var(--ink-2) }
+.pdfv-zoom { display: flex; align-items: center; gap: 2px } .pdfv-zoom .icon-btn { font-size: 1.1rem; font-weight: 600; width: 34px; height: 32px }
+.pdfv-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch }
+.pdfv-pages { display: grid; justify-items: center; gap: 10px; padding: 10px; width: max-content; min-width: 100% }
+.pdfv-page { background: #fff; box-shadow: var(--sh-1); border-radius: 2px; overflow: hidden; contain: content }
+.pdfv-page canvas { width: 100%; height: 100%; display: block }
+.pdfv-more { text-align: center; padding: 0 10px 10px }
+
+/* ---------- public share page ---------- */
+.share-nav { position: static; background: transparent; border-bottom: 0 }
+.share-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--leaf-soft); color: var(--leaf-ink); font-size: .78rem; font-weight: 600 } .share-badge svg { width: 15px; height: 15px }
+.share-wrap { max-width: 880px; padding-top: clamp(12px, 4vw, 40px) }
+.share-card { padding: clamp(20px, 4vw, 32px); animation: ll-fade-up var(--d3) var(--ease) both }
+.share-state { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 12px 0 }
+.share-state.left { justify-items: start; text-align: left }
+.share-state .muted { max-width: 52ch } .share-state .btn { margin-top: 10px }
+.share-state-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--ink-2); margin-bottom: 4px }
+.share-state-icon svg { width: 26px; height: 26px }
+.share-state-icon.s-expired, .share-state-icon.s-limit_reached, .share-state-icon.s-locked { background: var(--amber-soft); color: var(--amber-ink) }
+.share-state-icon.s-revoked, .share-state-icon.s-not_found, .share-state-icon.s-error, .share-state-icon.s-unavailable, .share-state-icon.s-bad_request { background: var(--coral-soft); color: var(--coral-ink) }
+.share-state .share-form { width: 100%; max-width: 380px; margin-top: 10px }
+.share-detail { margin-top: 14px; max-width: 60ch; text-align: left; font-size: .8125rem; color: var(--ink-2) } .share-detail summary { cursor: pointer; font-weight: 600 } .share-detail p { margin-top: 6px }
+.share-file { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; min-width: 0 } .share-file-text { min-width: 0 }
+.share-file .file-ico { --cc: var(--leaf) }
+.share-actions .btn { min-width: 128px }
+.share-preview { margin-top: 18px } .share-preview:empty { display: none }
+.share-preview .v-code { max-height: 70dvh; overflow: auto }
+.share-img { display: block; max-width: 100%; height: auto; max-height: 78dvh; margin: 0 auto; border-radius: var(--r-md); object-fit: contain; background: repeating-conic-gradient(var(--sunk) 0 25%, var(--surface) 0 50%) 50% / 16px 16px }
+
+/* ---------- main file viewer: never zoomed past the screen ---------- */
+.v-stage { overscroll-behavior: contain; -webkit-overflow-scrolling: touch }
+.v-stage:has(.v-img), .v-stage:has(.v-media) { align-items: center }
+.v-img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; margin: auto }
+.v-img.zoomed { max-height: none }
+.v-page { margin: 0 auto }
+.v-bar .v-title { order: 0 }
+
+/* ---------- touch devices ---------- */
+@media (pointer: coarse) {
+  .icon-btn { width: var(--tap); height: var(--tap) } .card-acts .icon-btn { width: 36px; height: 36px }
+  .btn { min-height: 40px } .btn.sm { min-height: 34px }
+  .v-btn { min-height: 38px; padding: 0 10px }
+  #nav a { min-height: 42px }
+  .popover-menu button { padding: 11px 12px }
+  .act-del, .note-del { opacity: 1 }
+}
+/* Text inputs at 16px stop iOS Safari from zooming the page when a field gets focus. */
+@media (max-width: 1024px), (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea, .auth-card input:not([type=checkbox]) { font-size: 16px !important }
+}
+
+/* ---------- responsive refinements ---------- */
+@media (max-width: 1180px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr) }
+  .settings-nav { position: sticky; top: calc(var(--top) + 6px); z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px; margin: -6px -6px 0; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-radius: var(--r-md) }
+  .settings-nav::-webkit-scrollbar { display: none }
+  .settings-nav a { flex: none; background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-size: .8125rem }
+  .settings-nav a svg { display: none }
+}
+@media (min-width: 681px) and (max-width: 1024px) {
+  #main { padding: 24px 22px 56px }
+  .file-table .c-date { display: none }
+  .check-list { grid-template-columns: 1fr 1fr }
+  .send-layout { grid-template-columns: minmax(0, 1fr) }
+  .v-side { width: min(340px, 46vw) }
+}
+@media (max-width: 960px) {
+  #sidebar { will-change: transform }
+  .v-bar { gap: 6px; padding: 6px 8px; padding-top: max(6px, env(safe-area-inset-top)) }
+  .v-controls { display: flex; gap: 6px; width: 100%; order: 5; overflow-x: auto; scrollbar-width: none }
+  .v-controls::-webkit-scrollbar { display: none }
+  .v-title { flex: 1 1 0 } .v-bar .v-dl { flex: none }
+}
+@media (max-width: 680px) {
+  .settings-grid { gap: 12px } .panel { padding: 16px } .settings-grid .panel { border-radius: var(--r-md) }
+  .pw-rules { grid-template-columns: minmax(0, 1fr) }
+  .or-row .btn { width: 100% }
+  .status-list > div { flex-wrap: wrap } .status-list dd { justify-items: start; text-align: left }
+  .panel-foot .btn { flex: 1 }
+  .share-file { align-items: flex-start } .share-actions .btn { flex: 1; min-width: 0 }
+  .share-wrap { padding: 12px 10px 28px } .share-card { padding: 18px 16px }
+  .share-nav { padding: 12px 16px }
+  .vault-card { margin: 12px auto; padding: 20px 18px }
+  .vault-unlock-foot .btn { width: 100% }
+  .pdfv-pages { padding: 6px; gap: 6px }
+  .rk-actions .btn { flex: 1 }
+  .v-group { flex: none }
+  .v-main { position: relative }
+  .modal-foot { position: sticky; bottom: 0 }
+  .transfer-meta { gap: 4px 14px }
+  .toolbar .segmented { grid-column: 1 / -1; justify-self: stretch } .toolbar .segmented button { flex: 1; justify-content: center }
+  #toasts { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto }
+  .bell-panel { left: 8px; right: 8px !important; width: auto }
+  .popover-menu { max-width: calc(100vw - 16px) }
+  .upgrade-banner { margin: 12px 10px 0 }
+}
+@media (max-width: 420px) {
+  .file-name { gap: 9px } .file-ico { width: 32px; height: 32px }
+  .page-title p { font-size: .875rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main.view-enter > *, .share-card, .app-body .app { animation: none !important }
+  .btn:active, .icon-btn:active, .file-card:hover, .doc-tile:hover, .folder-tile:hover { transform: none !important }
+}
+.toast.progress > span { display: grid; gap: 8px; flex: 1 } .toast.progress progress { width: 100%; height: 4px; background: rgba(255,255,255,.14) }
+.toast.progress progress::-webkit-progress-bar { background: rgba(255,255,255,.14) } .toast.progress progress::-webkit-progress-value { background: #6FCDA9 } .toast.progress progress::-moz-progress-bar { background: #6FCDA9 }
+@media (max-width: 520px) { .rk-box code { white-space: normal } }
+.rk-confirm { padding: 10px 12px; border-radius: var(--r-md); background: var(--amber-soft); color: var(--amber-ink); font-weight: 560 }
+@media (max-width: 680px) {
+  .file-table td.c-acts { width: auto; gap: 2px }           /* the desktop "width: 1%" squeezed this cell to 1px and pushed the buttons over the name */
+  .file-table tr { transition: border-color var(--d1), box-shadow var(--d1) } .file-table tr.selected { border-color: var(--leaf) }
+}
+@media (max-width: 1024px) { .topsearch kbd { display: none } .topsearch input { padding-right: 12px !important } }
+/* Settings: one readable column beside the section list on wide screens */
+.settings-layout .settings-grid { grid-template-columns: minmax(0, 1fr); max-width: 860px }
+.settings-layout .settings-grid .span-2 { grid-column: auto }
+/* Viewer toolbar: title row on top; on tablets and phones the controls sit in one row under it (scrolls sideways if needed) */
+@media (min-width: 961px) { .v-controls { display: contents } }
+@media (max-width: 680px) { .v-bar .v-full { display: none } }
+.settings-grid .panel > form { max-width: 560px }
+
+/* ---------- visual polish (Part 4) ---------- */
+:root { --sh-1: 0 1px 2px rgba(24, 37, 43, .05), 0 0 0 1px rgba(24, 37, 43, .01); --sh-2: 0 8px 24px rgba(24, 37, 43, .08), 0 2px 6px rgba(24, 37, 43, .05) }
+[data-theme=dark] { --sh-1: 0 1px 2px rgba(0, 0, 0, .3); --sh-2: 0 10px 28px rgba(0, 0, 0, .35) }
+.page-head { margin-bottom: 24px } .page-title h1 { letter-spacing: -.025em }
+.panel, .table-wrap, .storage-strip, .transfer, .suggestion-card, .share-list, .collection-list { border-radius: var(--r-lg) }
+.panel-title { font-size: 1rem; margin-bottom: 14px }
+.btn { border-radius: 9px } .btn:focus-visible, .icon-btn:focus-visible, .v-btn:focus-visible { outline: none; box-shadow: var(--ring) }
+.btn.primary:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 35%, transparent) }
+input:focus, select:focus, textarea:focus { box-shadow: var(--ring) }
+/* toasts: a status mark so success and errors read at a glance */
+.toast { align-items: center } .toast > span { flex: 1 }
+.toast::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; background: rgba(111, 205, 169, .2); color: #8FDCBE }
+.toast.err::before { content: "!"; background: rgba(240, 154, 142, .2); color: #F3B0A7 }
+.toast.progress::before { content: ""; border: 2px solid #8FDCBE; border-right-color: transparent; background: none; width: 16px; height: 16px; animation: spin .8s linear infinite }
+.toast.progress.err::before { content: "!"; border: 0; animation: none; width: 22px; height: 22px; background: rgba(240, 154, 142, .2) }
+/* empty and error states */
+.empty { padding: 52px 20px } .empty-icon { width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, var(--surface), var(--sunk)); box-shadow: inset 0 0 0 1px var(--line) }
+.empty-icon svg { width: 26px; height: 26px } .empty h3 { font-size: 1.0625rem }
+#tlist > *, #slist > *, .note-list > .note { animation: ll-fade-up var(--d2) var(--ease) both }
+#tlist > :nth-child(2), #slist > :nth-child(2) { animation-delay: 40ms } #tlist > :nth-child(3) { animation-delay: 80ms }
+/* skeletons that look like the page they stand in for */
+.page-skel { gap: 14px } .page-skel .skel { height: 72px; border-radius: var(--r-lg) } .page-skel .skel:first-child { height: 40px; width: min(320px, 60%); border-radius: var(--r-sm) }
+.page-skel .skel:nth-child(2) { height: 96px } .page-skel .skel:nth-child(n+5) { opacity: .6 }
+/* status chips and badges */
+.status { padding: 3px 10px; letter-spacing: .005em } .nav-badge { box-shadow: 0 0 0 2px rgba(0,0,0,.12) }
+.transfer:hover { border-color: var(--line-strong) } .transfer.focus { animation: ll-flash 1.1s ease-out 1 }
+/* modal header and footer */
+.modal-head { padding: 16px 16px 14px 22px } .modal-foot { padding: 12px 16px; gap: 10px }
+dialog.modal { border: 1px solid var(--line) }
+/* links and copy fields */
+.copy-field input { background: var(--surface-2) }
+@media (prefers-reduced-motion: reduce) { #tlist > *, #slist > *, .note-list > .note, .transfer.focus, .toast, .toast.leaving { animation: none !important } }
+@media (max-width: 520px) { .copy-field { flex-wrap: wrap } .copy-field input { flex: 1 1 100% } .copy-field .btn { flex: 1 } }
+/* Phones: row menus open as a bottom sheet within thumb reach; the send form comes before the explanation */
+@keyframes ll-sheet-up { from { transform: translateY(24px); opacity: 0 } }
+@media (max-width: 680px) {
+  .popover-menu { left: 8px !important; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; min-width: 0; max-height: 72dvh; overflow-y: auto; padding: 6px; border-radius: 16px; box-shadow: 0 -10px 40px rgba(12, 24, 22, .25), var(--sh-3); animation: ll-sheet-up var(--d2) var(--ease) }
+  .popover-menu button { padding: 12px 12px; font-size: .9375rem }
+  .send-aside { order: 1 }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: reduce) { .popover-menu { animation: none } }
+@media (max-width: 480px) { .nav { gap: 8px; padding: 12px 16px } .nav .btn { padding: 0 12px; min-height: 38px } .nav .logo { font-size: 1.05rem } .nav .btn.ghost { padding: 0 8px } }

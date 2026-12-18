@@ -17,6 +17,8 @@ async function clickText(p, sel, text, timeout = 15000) {
   await p.waitForFunction((s, t) => [...document.querySelectorAll(s)].some(e => e.textContent.replace(/\s+/g, ' ').trim().includes(t) && e.offsetParent !== null && !e.disabled), { timeout }, sel, text);
   await p.evaluate((s, t) => [...document.querySelectorAll(s)].find(e => e.textContent.replace(/\s+/g, ' ').trim().includes(t) && e.offsetParent !== null && !e.disabled).click(), sel, text);
 }
+// The app scrolls results into view smoothly; wait until scrolling stops so a click lands where it was aimed.
+const settled = p => p.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 120); }), { timeout: 5000 }).catch(() => {});
 const modalOk = async p => { await vis(p, 'dialog[open] [data-ok]'); await p.click('dialog[open] [data-ok]'); };
 const dialogClosed = p => p.waitForFunction(() => !document.querySelector('dialog.modal[open]'), { timeout: 30000 });
 const toast = (p, re, timeout = 30000) => p.waitForFunction(r => [...document.querySelectorAll('.toast')].some(x => new RegExp(r, 'i').test(x.textContent)), { timeout }, re.source);
@@ -197,13 +199,13 @@ section = 'Document workspace';
 await t('PDF tools: merge two library PDFs and save to My Files', async () => {
   await route(A, '#/pdf-tools'); await A.click('[data-p=library]'); await pickInPicker(A, ['invoice.pdf', 'report-v1.pdf']);
   await A.waitForFunction(() => document.querySelectorAll('.source-list li').length === 2, { timeout: 20000 });
-  await A.click('[data-run]'); await vis(A, '#results [data-r=save]', 20000); await A.click('#results [data-r=save]'); await toast(A, /Saved 1 file to My Files/, 30000);
+  await A.click('[data-run]'); await vis(A, '#results [data-r=save]', 20000); await settled(A); await A.click('#results [data-r=save]'); await toast(A, /Saved 1 file to My Files/, 30000);
   const r = await until(async () => { const x = await sql(`select name, file_size from documents where name like '% (merged).pdf'`); return x.length === 1 && x; }); return `${r[0].name}, ${r[0].file_size} bytes`;
 });
 await t('PDF tools: rotate a page and save as a new version', async () => {
   await A.click('[data-tool=rotate]'); await A.click('[data-p=library]'); await pickInPicker(A, ['report-v1.pdf']);
   await A.waitForFunction(() => document.querySelectorAll('.page-grid li').length === 3, { timeout: 20000 });
-  await A.click('.page-grid li [data-rot="90"]'); await A.click('[data-run]'); await vis(A, '#results [data-r=version]', 20000);
+  await A.click('.page-grid li [data-rot="90"]'); await A.click('[data-run]'); await vis(A, '#results [data-r=version]', 20000); await settled(A);
   await A.click('#results [data-r=version]'); await modalOk(A); await toast(A, /Saved as version 2/, 30000);
   const v = await sql(`select count(*)::int c from document_versions where document_id = $1`, [await docId(A_EMAIL, 'report-v1.pdf')]); ok(v[0].c === 1); return 'version 1 archived';
 });
@@ -230,8 +232,8 @@ await t('create a password-protected share link', async () => {
 });
 await t('anonymous visitor: password required, wrong password refused, download works and is logged', async () => {
   const p = await preparePage(await (await browser.createBrowserContext()).newPage()); await p.goto(shareUrl, { waitUntil: 'networkidle0' });
-  await vis(p, '#pw'); await p.type('#pw', 'nope-nope'); await p.click('#pwf button'); await p.waitForFunction(() => /not correct/.test(document.body.textContent), { timeout: 10000 });
-  await p.$eval('#pw', e => { e.value = ''; }); await p.type('#pw', 'secret-123'); await p.click('#pwf button'); await vis(p, '[data-a=download]');
+  await vis(p, '#pw'); await p.type('#pw', 'nope-nope'); await p.click('#pwf .btn.primary'); await p.waitForFunction(() => /not correct/.test(document.body.textContent), { timeout: 10000 });
+  await p.$eval('#pw', e => { e.value = ''; }); await p.type('#pw', 'secret-123'); await p.click('#pwf .btn.primary'); await vis(p, '[data-a=download]');
   ok(/invoice\.pdf/.test(await text(p, '.share-title'))); await p.click('[data-a=download]');
   const logs = await until(async () => { const x = await sql(`select outcome from share_access_logs order by accessed_at`); return x.some(l => l.outcome === 'downloaded') && x; });
   await p.close(); return logs.map(l => l.outcome).join(' → ');
@@ -242,13 +244,15 @@ await t('revoking the link blocks the visitor', async () => {
   await p.waitForFunction(() => /turned off/.test(document.body.textContent), { timeout: 10000 }); await p.close();
 });
 await t('Private Vault: set up, encrypt a file, lock, wrong passphrase, unlock, preview', async () => {
-  await route(A, '#/vault'); await vis(A, '#vp1'); await A.type('#vp1', 'river-lamp-42-sky'); await A.type('#vp2', 'river-lamp-42-sky'); await A.click('#vok'); await A.click('#vsetup button');
+  await route(A, '#/vault'); await vis(A, '#vp1'); await A.type('#vp1', 'river-lamp-42-sky'); await A.type('#vp2', 'river-lamp-42-sky'); await A.click('#vok'); await A.click('#vsetup button.primary');
+  // Part 4: a new vault shows its recovery key once and must be confirmed
+  await vis(A, '#rkText', 30000); await A.click('dialog[open] [name=saved]'); await A.click('dialog[open] [data-ok]'); await dialogClosed(A);
   await vis(A, '#vpick', 30000).catch(() => {}); await A.waitForSelector('#vpick', { timeout: 30000 });
   await (await A.$('#vpick')).uploadFile(F + 'ids.txt'); await toast(A, /Encrypted and stored 1 file/, 30000); await vis(A, '.vault-list li');
   ok(/ids\.txt/.test(await text(A, '.vault-list'))); const item = (await sql(`select storage_path, enc_meta, size_enc from vault_items`))[0];
   const raw = fs.readFileSync(STACK + '/storage-data/vault-documents/' + item.storage_path); ok(!raw.includes(Buffer.from('ABCPE1234F')) && !item.enc_meta.includes('ids'), 'plaintext reached the server');
-  await A.click('[data-v=lock]'); await vis(A, '#vp'); await A.type('#vp', 'wrong passphrase'); await A.click('#vunlock button'); await A.waitForFunction(() => /does not unlock/.test(document.querySelector('#verr')?.textContent || ''), { timeout: 20000 });
-  await A.$eval('#vp', e => { e.value = ''; }); await A.type('#vp', 'river-lamp-42-sky'); await A.click('#vunlock button'); await vis(A, '.vault-list [data-v=open]', 30000);
+  await A.click('[data-v=lock]'); await vis(A, '#vp'); await A.type('#vp', 'wrong passphrase'); await A.click('#vunlock button.primary'); await A.waitForFunction(() => /does not unlock/.test(document.querySelector('#verr')?.textContent || ''), { timeout: 20000 });
+  await A.$eval('#vp', e => { e.value = ''; }); await A.type('#vp', 'river-lamp-42-sky'); await A.click('#vunlock button.primary'); await vis(A, '.vault-list [data-v=open]', 30000);
   await A.click('.vault-list [data-v=open]'); await vis(A, 'dialog[open] pre.v-code'); ok(/ABCPE1234F/.test(await text(A, 'dialog[open] pre.v-code'))); await A.click('dialog[open] [data-close]');
   const ev = await sql(`select event_type from security_events e join auth.users u on u.id = e.user_id where u.email = $1 and event_type like 'vault%' order by e.created_at`, [A_EMAIL]);
   return `server stores ${item.size_enc} bytes of ciphertext; events: ${[...new Set(ev.map(e => e.event_type))].join(', ')}`;

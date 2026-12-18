@@ -399,7 +399,7 @@
   "section": "Transfers · 25 MB limit (server-side)",
   "name": "20 MB file → allowed",
   "status": "PASS",
-  "evidence": "0d1e880f-1571-4651-82d8-ca20082ebc12"
+  "evidence": "0e026bb3-2f83-46c7-89b6-bb3aadb5bfa9"
  },
  {
   "section": "Transfers · 25 MB limit (server-side)",
@@ -519,7 +519,7 @@
   "section": "Transfers · lifecycle",
   "name": "reservation stops concurrent transfers from overrunning quota",
   "status": "PASS",
-  "evidence": "quota_exceeded, ok, ok"
+  "evidence": "ok, ok, quota_exceeded"
  },
  {
   "section": "Transfers · lifecycle",

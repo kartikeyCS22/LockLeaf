@@ -29,7 +29,9 @@ function wireToggles() {
   }));
 }
 const strength = p => [/.{8,}/, /[a-z]/, /[A-Z]/, /\d/, /[^\w]/].filter(r => r.test(p)).length;
-async function busy(btn, fn) { if (btn.disabled) return; btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
+// A short fade before leaving the page, so signing in feels continuous (skipped with reduced motion).
+const leave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? Promise.resolve() : new Promise(r => { document.body.classList.add('leaving'); setTimeout(r, 170); });
+async function busy(btn, fn) { if (btn.disabled) return; btn.disabled = true; btn.classList.add('busy'); try { await fn(); } finally { btn.disabled = false; btn.classList.remove('busy'); } }
 
 async function init() {
   if (!$('#authForm')) return;
@@ -37,6 +39,7 @@ async function init() {
   if (!CONFIGURED) msg('Supabase is not connected. Add your project URL and key in js/config.js (see README).', false);
   const page = document.body.dataset.page, f = $('#authForm');
   if (new URLSearchParams(location.search).get('expired')) msg('Your session has expired. Please sign in again.', false);
+  if (new URLSearchParams(location.search).get('link') === 'expired') msg('That e-mail link is invalid or has expired. Sign in, then request a new link.', false);
   if (page !== 'signup' && CONFIGURED) { const { data } = await sb.auth.getSession(); if (data.session && !location.search.includes('reset')) location.replace('dashboard.html'); }
 
   if (page === 'signup') {
@@ -59,7 +62,7 @@ async function init() {
       const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
       if (error) return msg(/confirm/i.test(error.message) ? 'Please verify your email before signing in.' : 'Incorrect email or password.', false);
       try { await sb.rpc('record_security_event', { p_type: 'login' }); } catch { /* 2.x database: no security log yet */ }
-      location.replace('dashboard.html');
+      await leave(); location.replace('dashboard.html');
     }); });
     $('#forgot').addEventListener('click', async e => { e.preventDefault();
       const email = $('#email').value.trim(); if (!emailOk(email)) return msg('Enter your email above first.', false);

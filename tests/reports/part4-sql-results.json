@@ -1,0 +1,116 @@
+[
+ {
+  "section": "Recovery key storage",
+  "name": "a recovery key needs a vault first",
+  "status": "PASS",
+  "evidence": "rejected: Set up the vault first."
+ },
+ {
+  "section": "Recovery key storage",
+  "name": "recovery key saved through the function; browser can read its own row only",
+  "status": "PASS",
+  "evidence": "hint stored upper-case; other accounts see nothing"
+ },
+ {
+  "section": "Recovery key storage",
+  "name": "browsers cannot write the recovery key table directly",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for table vault_recovery_keys"
+ },
+ {
+  "section": "Recovery key storage",
+  "name": "recovery requests are invisible to browsers",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for table vault_recovery_requests"
+ },
+ {
+  "section": "Recovery key storage",
+  "name": "anonymous visitors cannot call the recovery functions",
+  "status": "PASS",
+  "evidence": "rejected: permission denied for function start_vault_recovery"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "a user without a recovery key is told so (no link is created)",
+  "status": "PASS",
+  "evidence": "no_recovery_key"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "start: one-time token returned once, only its SHA-256 stored, expires in 30 minutes",
+  "status": "PASS",
+  "evidence": "hash stored, TTL 30 min"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "a session from a password sign-in is not enough (e-mail link required)",
+  "status": "PASS",
+  "evidence": "email_required"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "an e-mail session from BEFORE the request does not count",
+  "status": "PASS",
+  "evidence": "email_required"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "a session created from the e-mail link after the request is accepted (otp and magiclink)",
+  "status": "PASS",
+  "evidence": "ready, hint AB12"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "wrong token, or another account's request, is invalid",
+  "status": "PASS",
+  "evidence": "invalid ×2"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "complete: vault key re-wrapped, recovery key replaced, link used up, all in one step",
+  "status": "PASS",
+  "evidence": "key_version 1 → 2"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "a used link cannot be used again",
+  "status": "PASS",
+  "evidence": "used"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "security log and notification record the recovery",
+  "status": "PASS",
+  "evidence": "vault_recovery_key_created, vault_recovery_requested, vault_recovered"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "an expired link is refused and marked expired",
+  "status": "PASS",
+  "evidence": "expired"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "only the newest link works (requesting again supersedes the old one)",
+  "status": "PASS",
+  "evidence": "old → superseded, new → ready"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "setting a new recovery key cancels a waiting link",
+  "status": "PASS",
+  "evidence": "superseded"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "recovery requests are rate limited (5 per hour)",
+  "status": "PASS",
+  "evidence": "5 earlier, then rate_limited"
+ },
+ {
+  "section": "E-mailed recovery link",
+  "name": "invalid key derivation settings are rejected",
+  "status": "PASS",
+  "evidence": "rejected: Invalid key derivation settings"
+ }
+]

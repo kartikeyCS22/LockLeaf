@@ -4,7 +4,7 @@ import { S, refreshBadges } from '../store.js';
 import { pageHead, icons, emptyState, errorBox, skeleton, timeTag, fail, toast } from '../ui.js';
 import { go } from '../router.js';
 
-const ICON = { transfer_received: 'inbox', transfer_accepted: 'circle-check', transfer_rejected: 'circle-x', transfer_cancelled: 'ban', transfer_failed: 'triangle-alert', transfer_expired: 'hourglass' };
+const ICON = { transfer_received: 'inbox', transfer_accepted: 'circle-check', transfer_rejected: 'circle-x', transfer_cancelled: 'ban', transfer_failed: 'triangle-alert', transfer_expired: 'hourglass', vault_recovered: 'key-round' };
 const item = n => `<li class="note ${n.read_at ? '' : 'unread'}" data-nid="${n.id}"><button class="note-main" data-n="open"><span class="note-ico k-${esc(n.kind)}"><i data-lucide="${ICON[n.kind] || 'bell'}"></i></span><span class="note-text"><strong>${esc(n.title)}</strong>${n.body ? `<span>${esc(n.body)}</span>` : ''}${timeTag(n.created_at)}</span></button>
   <button class="icon-btn note-del" data-n="delete" aria-label="Dismiss notification"><i data-lucide="x"></i></button></li>`;
 export async function openNotification(n) {

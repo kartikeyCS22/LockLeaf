@@ -36,6 +36,11 @@ function verifyJwt(t) {
 }
 export const ANON_KEY = signJwt({ iss: 'supabase-local', role: 'anon', iat: 1700000000, exp: 4900000000 });
 export const SERVICE_KEY = signJwt({ iss: 'supabase-local', role: 'service_role', iat: 1700000000, exp: 4900000000 });
+// New-style API keys (not JWTs). KEY_MODE=publishable serves config.js with the publishable key, like a
+// project that moved to publishable/secret keys. FUNCTIONS_VERIFY_JWT=1 imitates the legacy "Verify JWT" check.
+export const PUBLISHABLE_KEY = 'sb_publishable_localTestKey000000000000', SECRET_KEY = 'sb_secret_localTestKey00000000000000000';
+const KEY_MODE = process.env.KEY_MODE || 'legacy', VERIFY_JWT = process.env.FUNCTIONS_VERIFY_JWT === '1';
+const API_KEYS = { [PUBLISHABLE_KEY]: { role: 'anon' }, [SECRET_KEY]: { role: 'service_role' } };
 
 // ---------------------------------------------------------------- db
 const apiPool = new pg.Pool({ host: '127.0.0.1', port: 54322, user: 'authenticator', database: DB, max: 30 });
@@ -263,9 +268,14 @@ async function rest(req, res, url, claims, headers, body) {
 // ---------------------------------------------------------------- auth (GoTrue subset)
 const userJson = u => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.email_confirmed_at, confirmed_at: u.email_confirmed_at, phone: '',
   last_sign_in_at: u.last_sign_in_at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.raw_user_meta_data || {}, identities: [], created_at: u.created_at, updated_at: u.updated_at, is_anonymous: false });
-async function issueSession(u, sid, req) {
+const sessionAmr = new Map();
+export const mailbox = [];
+const otpTokens = new Map();
+async function issueSession(u, sid, req, method = null) {
   const now = Math.floor(Date.now() / 1000), exp = now + 3600;
-  const access = signJwt({ aud: 'authenticated', exp, iat: now, iss: `${BASE}/auth/v1`, sub: u.id, email: u.email, phone: '', app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.raw_user_meta_data || {}, role: 'authenticated', aal: 'aal1', amr: [{ method: 'password', timestamp: now }], session_id: sid, is_anonymous: false });
+  if (method) sessionAmr.set(sid, [{ method, timestamp: now }]);
+  const amr = sessionAmr.get(sid) || [{ method: 'password', timestamp: now }];
+  const access = signJwt({ aud: 'authenticated', exp, iat: now, iss: `${BASE}/auth/v1`, sub: u.id, email: u.email, phone: '', app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.raw_user_meta_data || {}, role: 'authenticated', aal: 'aal1', amr, session_id: sid, is_anonymous: false });
   const refresh = crypto.randomBytes(24).toString('base64url');
   await q(`insert into auth.refresh_tokens (token, user_id, session_id, revoked, created_at, updated_at) values ($1,$2,$3,false,now(),now())`, [refresh, u.id, sid]);
   return { access_token: access, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: refresh, user: userJson(u) };
@@ -290,7 +300,7 @@ async function auth(req, res, url, body, claims) {
       const sid = crypto.randomUUID();
       await q(`insert into auth.sessions (id, user_id, created_at, updated_at, aal, user_agent, ip) values ($1,$2,now(),now(),'aal1',$3,$4)`, [sid, u.id, ua, ip]);
       await q(`update auth.users set last_sign_in_at = now() where id = $1`, [u.id]);
-      return send(res, 200, await issueSession({ ...u, last_sign_in_at: new Date() }, sid, req));
+      return send(res, 200, await issueSession({ ...u, last_sign_in_at: new Date() }, sid, req, 'password'));
     }
     if (grant === 'refresh_token') {
       const r = await q(`select rt.*, s.id sid from auth.refresh_tokens rt join auth.sessions s on s.id = rt.session_id where rt.token = $1 and not rt.revoked`, [body.refresh_token]);
@@ -303,6 +313,23 @@ async function auth(req, res, url, body, claims) {
     return authErr(res, 400, 'unsupported_grant_type', 'Unsupported grant');
   }
   if (p === '/recover' && req.method === 'POST') return send(res, 200, {});
+  if (p === '/otp' && req.method === 'POST') {           // magic link e-mail ("sent" to the local mailbox)
+    const u = (await q(`select * from auth.users where lower(email) = lower($1)`, [body.email || ''])).rows[0];
+    if (!u) return body.create_user === false ? authErr(res, 422, 'otp_disabled', 'Signups not allowed for otp') : send(res, 200, {});
+    const token = crypto.randomBytes(20).toString('hex'), redirect = url.searchParams.get('redirect_to') || BASE;
+    otpTokens.set(token, { user: u.id, created: Date.now(), redirect });
+    mailbox.push({ to: u.email, kind: 'magiclink', link: `${BASE}/auth/v1/verify?token=${token}&type=magiclink&redirect_to=${encodeURIComponent(redirect)}`, at: new Date().toISOString() });
+    return send(res, 200, {});
+  }
+  if (p === '/verify' && req.method === 'GET') {
+    const tok = otpTokens.get(url.searchParams.get('token') || ''); otpTokens.delete(url.searchParams.get('token') || '');
+    const redirect = url.searchParams.get('redirect_to') || BASE;
+    if (!tok || Date.now() - tok.created > 3600e3) { res.writeHead(303, { Location: redirect + '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired' }); return res.end(); }
+    const u = (await q(`select * from auth.users where id = $1`, [tok.user])).rows[0]; const sid = crypto.randomUUID();
+    await q(`insert into auth.sessions (id, user_id, created_at, updated_at, aal, user_agent, ip) values ($1,$2,now(),now(),'aal1',$3,$4)`, [sid, u.id, ua, ip]);
+    const s = await issueSession({ ...u, last_sign_in_at: new Date() }, sid, req, 'otp');
+    res.writeHead(303, { Location: `${redirect}#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=magiclink` }); return res.end();
+  }
   if (p === '/settings') return send(res, 200, { external: { email: true }, disable_signup: false, mailer_autoconfirm: true });
   // endpoints below need a user session
   if (!claims?.sub) return authErr(res, 401, 'no_authorization', 'This endpoint requires a valid Bearer token');
@@ -414,15 +441,24 @@ async function serveObject(res, bucket, name, download) {
 // ---------------------------------------------------------------- edge functions (real shared code)
 const { createTransferAcceptHandler } = await import(path.join(APP_DIR, 'supabase/functions/_shared/transfer-accept-core.js'));
 const { createShareAccessHandler } = await import(path.join(APP_DIR, 'supabase/functions/_shared/share-access-core.js'));
-const svcClient = createClient(BASE, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const svcClient = createClient(BASE, KEY_MODE === 'publishable' ? SECRET_KEY : SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const keySource = KEY_MODE === 'publishable' ? 'SUPABASE_SECRET_KEYS' : 'SUPABASE_SERVICE_ROLE_KEY';
 export const functionLog = [];
 const FUNCTIONS = {
-  'transfer-accept': createTransferAcceptHandler({ admin: svcClient, log: (...a) => functionLog.push(a.join(' ')) }),
-  'share-access': createShareAccessHandler({ admin: svcClient }),
+  'transfer-accept': createTransferAcceptHandler({ admin: svcClient, log: (...a) => functionLog.push(a.join(' ')), keySource }),
+  'share-access': createShareAccessHandler({ admin: svcClient, keySource }),
 };
 async function functions(req, res, url, raw) {
   const name = url.pathname.split('/')[3]; const h = FUNCTIONS[name];
-  if (!h) return send(res, 404, { error: 'Function not found' });
+  if (!h) return send(res, 404, { code: 'NOT_FOUND', message: 'Requested function was not found' });
+  // The platform parses any Bearer value as a JWT before the function runs: a publishable or secret key
+  // sent as "Authorization: Bearer sb_…" is refused with "Invalid JWT" (Supabase docs, Migrating to new API keys).
+  const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (bearer && !/^eyJ/.test(bearer)) return send(res, 401, { code: 401, message: 'Invalid JWT' });
+  if (VERIFY_JWT) {
+    if (!bearer) return send(res, 401, { code: 401, message: 'Missing authorization header' });
+    const c = verifyJwt(bearer); if (!c || c.expired) return send(res, 401, { code: 401, message: 'Invalid JWT' });
+  }
   const r = new Request(BASE + url.pathname, { method: req.method, headers: Object.entries(req.headers).filter(([k]) => k !== 'host' && k !== 'content-length'), body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? undefined : raw });
   const out = await h(r); const buf = Buffer.from(await out.arrayBuffer());
   res.writeHead(out.status, { ...cors(), ...Object.fromEntries(out.headers) }); res.end(buf);
@@ -434,7 +470,7 @@ function serveStatic(req, res, url) {
   let p = path.normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ''); if (p === '/') p = '/index.html';
   const f = path.join(APP_DIR, p); if (!f.startsWith(APP_DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
   let body = fs.readFileSync(f);
-  if (p === '/js/config.js') body = Buffer.from(body.toString().replace(/export const SUPABASE_URL = '[^']*'/, `export const SUPABASE_URL = '${BASE}'`).replace(/export const SUPABASE_ANON_KEY = '[^']*'/, `export const SUPABASE_ANON_KEY = '${ANON_KEY}'`));
+  if (p === '/js/config.js') body = Buffer.from(body.toString().replace(/export const SUPABASE_URL = '[^']*'/, `export const SUPABASE_URL = '${BASE}'`).replace(/export const SUPABASE_ANON_KEY = '[^']*'/, `export const SUPABASE_ANON_KEY = '${KEY_MODE === 'publishable' ? PUBLISHABLE_KEY : ANON_KEY}'`));
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(body);
 }
 
@@ -447,8 +483,11 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
   if (req.method === 'OPTIONS') { res.writeHead(204, cors()); return res.end(); }
   const chunks = []; for await (const ch of req) chunks.push(ch); const raw = Buffer.concat(chunks);
-  const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || req.headers.apikey || '';
-  const claims = bearer ? verifyJwt(bearer) : { role: 'anon' };
+  let bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || req.headers.apikey || '';
+  if (req.headers.apikey && !API_KEYS[req.headers.apikey] && !verifyJwt(req.headers.apikey) && !url.pathname.startsWith('/storage/v1/object/sign') && /^\/(rest|auth|storage|functions)\/v1/.test(url.pathname))
+    return send(res, 401, { message: 'Invalid API key', hint: 'Double check your Supabase `anon` or `service_role` API key.' });
+  // The API gateway turns a publishable/secret key (in apikey, or repeated as the Bearer) into that role.
+  const claims = API_KEYS[bearer] ? { ...API_KEYS[bearer] } : bearer ? verifyJwt(bearer) : { role: 'anon' };
   const api = /^\/(rest|auth|storage|functions)\/v1/.test(url.pathname);
   if (api) requestLog.push({ m: req.method, p: url.pathname, t: Date.now() });
   try {
@@ -456,6 +495,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/__test/faults') { Object.assign(faults, JSON.parse(raw.toString() || '{}')); return send(res, 200, faults); }
       if (url.pathname === '/__test/sql') { const b = JSON.parse(raw.toString()); return send(res, 200, (await q(b.sql, b.params || [])).rows); }
       if (url.pathname === '/__test/log') return send(res, 200, { functionLog, requests: requestLog.length });
+      if (url.pathname === '/__test/mail') return send(res, 200, mailbox.filter(m => !url.searchParams.get('to') || m.to === url.searchParams.get('to')));
       if (url.pathname === '/__test/reset-catalog') { CAT = null; return send(res, 200, {}); }
     }
     if (api && claims?.expired) return send(res, 401, { code: 'PGRST301', message: 'JWT expired', details: null, hint: null });
