@@ -661,7 +661,7 @@ body.drawer-locked, body.nav-open, body.viewer-open { overflow: hidden }
 @keyframes ll-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--leaf) 45%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
 #main.view-enter > * { animation: ll-fade-up var(--d3) var(--ease) both }
 #main.view-enter > :nth-child(2) { animation-delay: 30ms } #main.view-enter > :nth-child(3) { animation-delay: 60ms } #main.view-enter > :nth-child(n+4) { animation-delay: 90ms }
-.app-body .app { animation: ll-fade var(--d3) ease-out both }
+.app-body .app { animation: ll-fade var(--d3) ease-out backwards }
 dialog.modal.closing { animation: ll-pop-out var(--d1) var(--ease-in) forwards } dialog.modal.closing::backdrop { animation: ll-fade-out var(--d1) forwards }
 dialog::backdrop { animation: ll-fade var(--d2) ease-out }
 .side-drawer-wrap.closing .side-drawer { animation: ll-slide-out var(--d2) var(--ease-in) forwards } .side-drawer-wrap.closing .side-scrim { animation: ll-fade-out var(--d2) forwards }
